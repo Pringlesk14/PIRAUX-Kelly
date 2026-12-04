@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le coffre de Noël</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, chaleureux et joueur : un jeu de Noël pour toute la famille
+   IDEA un coffre-cadeau fermé par 5 cadenas, chacun s'ouvre avec un souvenir de famille
+   PICTURE le grand paquet rouge et or avec ses 5 cadenas sur une chaîne, qui s'ouvre à la fin
+   COLOUR vert sapin nuit, rouge Noël, or, neige blanche ; cartes blanches
+   TYPE Fredoka 700 + Nunito
+   LAYOUT titre en haut, coffre à gauche et carte de l'énigme à droite ; téléphone : titre, coffre, énigme */
+:root{color-scheme:dark;--pine:#0e3a2b;--pine2:#082419;--red:#d42a3c;--red2:#a51d2c;--gold:#f3c14b;--ink:#1f1d1a;--mute:#6a6660;--ok:#1d8a52;--line:#e6e0d6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--pine);color:#fff;font:17px/1.55 "Nunito",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1100px;margin:0 auto;padding:30px max(16px,5vw) 6px}
+.top h1{font:700 clamp(34px,5.4vw,54px)/1.05 "Fredoka",sans-serif;margin:0 0 10px;letter-spacing:-.01em}
+.top p{margin:0;color:#d6e6de;max-width:40em}
+.top .ex{margin-top:6px;font-size:14px;color:#a9c7b8}
+</style>
+<header class="top">
+  <h1>Le coffre de Noël de la famille</h1>
+  <p>5 cadenas, 5 souvenirs de famille. Ouvrez-les tous pour découvrir la surprise cachée dans le coffre.</p>
+  <p class="ex">Exemple : les questions et les réponses sont à remplacer par vos vrais souvenirs.</p>
+</header>
+
+<style>
+.game{max-width:1100px;margin:0 auto;padding:18px max(16px,5vw) 44px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+.pic{position:sticky;top:16px}
+.pic svg{width:100%;height:auto;display:block}
+#gift .lk{transition:transform .9s .5s,opacity .9s .5s;transform-box:fill-box;transform-origin:center}
+#gift .lk .sh{fill:none;stroke:#c9ced6;stroke-width:3;transition:transform .4s,stroke .4s}
+#gift .lk .bd{fill:#c9ced6;transition:fill .4s}
+#gift .lk.open .sh{transform:translateY(-5px);stroke:var(--gold)}
+#gift .lk.open .bd{fill:var(--gold)}
+#gift .lk.open{transform:translateY(90px);opacity:0}
+#lid{transition:transform .9s cubic-bezier(.3,1.4,.5,1);transform-box:fill-box;transform-origin:left bottom}
+#gift.open #lid{transform:translate(-18px,-64px) rotate(-14deg)}
+#rays{opacity:0;transition:opacity 1s .4s}
+#gift.open #rays{opacity:1}
+.cnt{text-align:center;margin:6px 0 0;color:#d6e6de}
+.cnt b{color:#fff;font:700 22px "Fredoka",sans-serif}
+@media(max-width:820px){.game{grid-template-columns:minmax(0,1fr)}.pic{position:static;max-width:260px;width:100%;margin:0 auto}}
+</style>
+<main class="game">
+  <div class="pic">
+    <svg id="gift" viewBox="0 0 400 380" role="img" aria-label="Un coffre-cadeau rouge fermé par 5 cadenas">
+      <g fill="#fff" opacity=".55">
+        <circle cx="40" cy="40" r="2"/><circle cx="110" cy="70" r="1.5"/><circle cx="330" cy="30" r="2"/><circle cx="370" cy="110" r="1.5"/><circle cx="60" cy="150" r="1.5"/><circle cx="250" cy="20" r="1.5"/><circle cx="20" cy="250" r="2"/><circle cx="385" cy="220" r="2"/>
+      </g>
+      <ellipse cx="200" cy="336" rx="185" ry="30" fill="#e9f1ee"/>
+      <ellipse cx="200" cy="330" rx="125" ry="12" fill="#c9d8d2"/>
+      <rect x="95" y="172" width="210" height="160" rx="6" fill="#d42a3c"/>
+      <rect x="252" y="172" width="53" height="160" fill="#8f1726" opacity=".45"/>
+      <rect x="185" y="172" width="30" height="160" fill="#f3c14b"/>
+      <rect x="207" y="172" width="8" height="160" fill="#c9942a"/>
+      <g id="rays" fill="#f3c14b" opacity=".0">
+        <path d="M110 172 L40 20 L150 20 Z" opacity=".25"/><path d="M160 172 L150 0 L230 0 Z" opacity=".35"/><path d="M240 172 L260 10 L350 30 Z" opacity=".25"/><path d="M290 172 L370 60 L395 130 Z" opacity=".2"/>
+      </g>
+      <g id="lid">
+        <rect x="82" y="140" width="236" height="40" rx="6" fill="#e0384a"/>
+        <rect x="262" y="140" width="56" height="40" rx="6" fill="#8f1726" opacity=".35"/>
+        <rect x="185" y="140" width="30" height="40" fill="#f3c14b"/>
+        <ellipse cx="168" cy="122" rx="32" ry="15" transform="rotate(-18 168 122)" fill="none" stroke="#f3c14b" stroke-width="11"/>
+        <ellipse cx="232" cy="122" rx="32" ry="15" transform="rotate(18 232 122)" fill="none" stroke="#f3c14b" stroke-width="11"/>
+        <circle cx="200" cy="134" r="12" fill="#e0a92f"/>
+      </g>
+      <path d="M100 236 Q200 264 300 236" fill="none" stroke="#c9ced6" stroke-width="4" stroke-dasharray="7 4"/>
+      <g id="locks"></g>
+    </svg>
+    <p class="cnt"><b id="cnt">0/5</b> cadenas ouverts</p>
+  </div>
+
+  <style>
+  .card{background:#fff;color:var(--ink);color-scheme:light;border-radius:20px;padding:clamp(20px,3.5vw,32px);box-shadow:8px 8px 0 var(--pine2)}
+  .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+  .step{font-weight:800;color:var(--red)}
+  .dots{display:flex;gap:6px}
+  .dots i{width:13px;height:13px;border-radius:50%;background:var(--line)}
+  .dots i.on{background:var(--ok)}
+  .dots i.cur{background:var(--red)}
+  .card h2{font:700 clamp(22px,3vw,28px)/1.2 "Fredoka",sans-serif;margin:12px 0 18px}
+  .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .opt{min-height:58px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:17px;color:var(--ink);padding:8px 12px}
+  .opt:hover:not(:disabled){border-color:var(--red)}
+  .opt.bad{border-color:var(--red);background:#fde8ea;color:var(--red2)}
+  .opt.good{border-color:var(--ok);background:#e3f5eb;color:var(--ok)}
+  .in{width:100%;min-height:54px;border-radius:14px;border:2px solid var(--line);font:800 18px "Nunito",sans-serif;padding:0 16px;color:var(--ink);background:#fff}
+  .in:focus{outline:none;border-color:var(--red)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .btn{min-height:50px;padding:0 22px;border-radius:999px;border:2px solid var(--red);background:var(--red);color:#fff;font-weight:800;font-size:16px}
+  .btn:hover{background:var(--red2);border-color:var(--red2)}
+  .btn.alt{background:transparent;color:var(--red)}
+  .btn.alt:hover{background:#fde8ea}
+  .btn.go{background:var(--ok);border-color:var(--ok)}
+  .msg{min-height:1.6em;font-weight:800;margin:14px 0 0}
+  .msg.bad{color:var(--red)}
+  .msg.ok{color:var(--ok)}
+  .hint{background:#fff3cf;border-radius:12px;padding:10px 14px;margin-top:12px;color:#5e4500}
+  .dial{display:flex;gap:8px;flex-wrap:wrap}
+  .wh{display:grid;justify-items:center;gap:4px;background:var(--pine);border-radius:12px;padding:6px}
+  .wh button{width:54px;height:42px;border:0;background:#185440;color:#fff;border-radius:8px;font-size:15px}
+  .dg{font:700 36px/1.15 "Fredoka",sans-serif;color:#fff;min-width:54px;text-align:center}
+  .slots,.tiles{display:flex;gap:8px;flex-wrap:wrap}
+  .slots{margin-bottom:14px}
+  .slot,.tile{width:54px;height:58px;border-radius:12px;display:grid;place-items:center;font:700 26px "Fredoka",sans-serif}
+  .slot{border:2px dashed #d3ccbf;color:var(--ink)}
+  .tile{border:0;background:var(--gold);color:var(--ink)}
+  .tile:disabled{opacity:.25;cursor:default}
+  .shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-3px)}}
+  .fin h2{font-size:clamp(30px,4.5vw,42px);color:var(--red)}
+  .fm{font-size:19px;margin:0 0 10px}
+  .sig{font:700 22px "Fredoka",sans-serif;margin:0 0 16px}
+  .m{color:var(--mute);font-size:15px;margin:0 0 6px}
+  @media(max-width:420px){.opts{grid-template-columns:minmax(0,1fr)}.slot,.tile{width:46px;height:52px}.wh button{width:46px}.dg{min-width:46px}}
+  </style>
+  <section class="card" id="card" aria-live="polite"></section>
+</main>
+
+<script>
+{
+const STEPS=[
+  {type:'text',q:"Quel est le surnom que tout le monde donne à Mamie ?",answers:['mamoune'],hint:"Ça commence par « Mam »… et c'est très affectueux."},
+  {type:'choice',q:"Où sommes-nous partis en vacances tous ensemble l'été 2015 ?",options:['À La Rochelle','En Espagne','À la montagne','À Paris'],answer:1,hint:"Il faisait très chaud et on a mangé des tapas."},
+  {type:'choice',q:"Qui dit chaque année : « Je n'ai plus faim… bon, juste une petite part de bûche » ?",options:['Papa','Maman','Tonton','Mamie'],answer:2,hint:"Il est toujours le dernier à quitter la table."},
+  {type:'code',q:"Le cadenas s'ouvre avec l'année du mariage de Papi et Mamie.",answer:'1978',hint:"C'était à la fin des années 70… 4 ans avant 1982."},
+  {type:'anagram',q:"Remettez les lettres dans l'ordre pour trouver le dessert que toute la famille attend à Noël.",letters:'HCEBU',answer:'BUCHE',hint:"Elle a la forme d'un tronc d'arbre."}
+];
+const FINAL={msg:"Joyeux Noël à toute la famille ! Merci pour tous ces souvenirs, et vivement les prochains. Votre cadeau vous attend sous le sapin, derrière le gros paquet rouge.",from:'Kelly'};
+
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const C=document.getElementById('card'),G=document.getElementById('gift');
+const slow=!window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+let i=0,done=0,t0=Date.now();
+
+const LX=[120,160,200,240,280];
+document.getElementById('locks').innerHTML=LX.map(x=>{const t=(x-100)/200,y=236+56*t*(1-t);return `<g transform="translate(${x-12} ${(y-6).toFixed(1)})"><g class="lk"><path class="sh" d="M5 10V6a7 7 0 0 1 14 0v4"/><rect class="bd" x="0" y="9" width="24" height="20" rx="4"/><circle cx="12" cy="18" r="3" fill="#6b7280"/></g></g>`}).join('');
+const locks=[...document.querySelectorAll('#locks .lk')];
+
+function paintGift(){
+  locks.forEach((l,k)=>l.classList.toggle('open',k<done));
+  G.classList.toggle('open',done===STEPS.length);
+  document.getElementById('cnt').textContent=done+'/'+STEPS.length;
+}
+const dots=()=>'<div class="dots" aria-hidden="true">'+STEPS.map((s,k)=>`<i class="${k<done?'on':k===i?'cur':''}"></i>`).join('')+'</div>';
+const hintBtn='<button class="btn alt" type="button" id="hb">Un indice ?</button>';
+
+function render(){
+  if(i>=STEPS.length)return final();
+  const s=STEPS[i];let body='';
+  if(s.type==='text')body=`<form id="fx" autocomplete="off"><input class="in" id="ans" placeholder="Votre réponse" autocapitalize="off" spellcheck="false" aria-label="Votre réponse"><div class="row"><button class="btn" type="submit">Valider</button>${hintBtn}</div></form>`;
+  if(s.type==='choice')body=`<div class="opts">${s.options.map((o,k)=>`<button class="opt" type="button" data-k="${k}">${o}</button>`).join('')}</div><div class="row">${hintBtn}</div>`;
+  if(s.type==='code')body=`<div class="dial">${[0,1,2,3].map(k=>`<div class="wh"><button type="button" data-i="${k}" data-d="1" aria-label="Chiffre ${k+1} plus un">▲</button><span class="dg" id="d${k}">0</span><button type="button" data-i="${k}" data-d="-1" aria-label="Chiffre ${k+1} moins un">▼</button></div>`).join('')}</div><div class="row"><button class="btn" type="button" id="open">Ouvrir le cadenas</button>${hintBtn}</div>`;
+  if(s.type==='anagram')body=`<div class="slots" id="slots">${[...s.letters].map(()=>'<span class="slot"></span>').join('')}</div><div class="tiles">${[...s.letters].map((l,k)=>`<button class="tile" type="button" data-k="${k}">${l}</button>`).join('')}</div><div class="row"><button class="btn alt" type="button" id="clr">Effacer</button>${hintBtn}</div>`;
+  C.className='card';
+  C.innerHTML=`<div class="head"><span class="step">Cadenas ${i+1} sur ${STEPS.length}</span>${dots()}</div><h2>${s.q}</h2>${body}<p class="msg" id="msg"></p><div id="hint"></div><div class="row" id="nx" hidden></div>`;
+  wire(s);
+}
+function say(t,ok){const m=document.getElementById('msg');m.textContent=t;m.className='msg '+(ok?'ok':'bad');if(!ok){C.classList.remove('shake');void C.offsetWidth;C.classList.add('shake')}}
+function win(){
+  done++;paintGift();
+  C.querySelectorAll('.row:not(#nx) button,.opt,.tile,.in,.wh button').forEach(b=>b.disabled=true);
+  say(`Bravo ! Le cadenas n°${done} s'ouvre.`,true);
+  const nx=document.getElementById('nx');nx.hidden=false;
+  nx.innerHTML=`<button class="btn go" type="button" id="next">${done===STEPS.length?'Ouvrir le coffre':'Cadenas suivant'}</button>`;
+  const b=document.getElementById('next');b.addEventListener('click',()=>{i++;render()});b.focus({preventScroll:true});
+}
+function wire(s){
+  document.getElementById('hb').addEventListener('click',()=>{document.getElementById('hint').innerHTML=`<p class="hint">${s.hint}</p>`});
+  if(s.type==='text')document.getElementById('fx').addEventListener('submit',e=>{e.preventDefault();s.answers.includes(norm(document.getElementById('ans').value))?win():say("Ce n'est pas ça… essayez encore !",false)});
+  if(s.type==='choice')C.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{if(+b.dataset.k===s.answer){b.classList.add('good');win()}else{b.classList.add('bad');b.disabled=true;say('Raté ! Essayez une autre réponse.',false)}}));
+  if(s.type==='code'){
+    const dg=[0,0,0,0];
+    C.querySelector('.dial').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=+b.dataset.i;dg[k]=(dg[k]+ +b.dataset.d+10)%10;document.getElementById('d'+k).textContent=dg[k]});
+    document.getElementById('open').addEventListener('click',()=>{dg.join('')===s.answer?win():say('Le cadenas ne bouge pas…',false)});
+  }
+  if(s.type==='anagram'){
+    let pick=[];const slots=[...C.querySelectorAll('.slot')],tiles=[...C.querySelectorAll('.tile')];
+    const reset=()=>{pick=[];slots.forEach(x=>x.textContent='');tiles.forEach(t=>t.disabled=false)};
+    tiles.forEach(t=>t.addEventListener('click',()=>{
+      pick.push(+t.dataset.k);t.disabled=true;slots[pick.length-1].textContent=t.textContent;
+      if(pick.length===tiles.length){const w=pick.map(k=>s.letters[k]).join('');if(w===s.answer)win();else{say("Ce n'est pas le bon mot… recommencez !",false);setTimeout(reset,slow?700:0)}}
+    }));
+    document.getElementById('clr').addEventListener('click',reset);
+  }
+  const f=C.querySelector('.in');if(f&&window.matchMedia('(pointer:fine)').matches)f.focus({preventScroll:true});
+}
+function final(){
+  const s=Math.round((Date.now()-t0)/1000);
+  C.className='card fin';
+  C.innerHTML=`<div class="head"><span class="step">Les ${STEPS.length} cadenas sont ouverts</span>${dots()}</div><h2>Le coffre est ouvert !</h2><p class="fm"></p><p class="sig"></p><p class="m">Coffre ouvert en ${Math.floor(s/60)} min ${s%60} s.</p><div class="row"><button class="btn alt" type="button" id="again">Rejouer</button></div>`;
+  C.querySelector('.fm').textContent=FINAL.msg;
+  C.querySelector('.sig').textContent='— '+FINAL.from;
+  document.getElementById('again').addEventListener('click',()=>{i=0;done=0;t0=Date.now();paintGift();render()});
+  if(window.matchMedia('(max-width:820px)').matches)G.scrollIntoView({behavior:slow?'smooth':'auto',block:'start'});
+}
+paintGift();render();
+}
+</script>
+</body>
+</html>
