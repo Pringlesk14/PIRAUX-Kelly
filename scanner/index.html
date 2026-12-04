@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scanner du Père Noël</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fredoka:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, drôle et festif : un jeu pour toute la famille au réveillon
+   IDEA un appareil officiel du Pôle Nord qui scanne l'empreinte et dit si on est sage
+   PICTURE l'appareil blanc avec son écran et son gros capteur d'empreinte qui se remplit pendant le scan
+   COLOUR fond rouge Père Noël, appareil blanc, écran ardoise, or ; vert, orange, rouge pour les verdicts
+   TYPE Fredoka 700 + Nunito, Caveat pour la signature du Père Noël
+   LAYOUT titre en haut, appareil à gauche et classement de la soirée à droite ; téléphone : titre, appareil, classement */
+:root{color-scheme:dark;--red:#c8102e;--red2:#8f0a20;--ink:#22181a;--mute:#6f6366;--screen:#1d2733;--gold:#f2b632;--green:#1f9d55;--orange:#ef7d12;--bad:#d81b3c;--line:#eee5e6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--red) radial-gradient(circle,rgba(255,255,255,.14) 1.5px,transparent 2px) 0 0/34px 34px;color:#fff;font:17px/1.55 "Nunito",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1100px;margin:0 auto;padding:26px max(16px,5vw) 6px;display:flex;gap:14px;align-items:center}
+.star{flex:none;width:58px;height:58px;border:0;background:none;padding:0;cursor:default}
+.star svg{width:100%;height:100%}
+.star .s{fill:var(--gold);transition:fill .3s}
+.star.on .s{fill:#ff6b81}
+.top h1{font:700 clamp(30px,5vw,50px)/1.05 "Fredoka",sans-serif;margin:0 0 4px}
+.top p{margin:0;color:#ffe3e7}
+</style>
+<header class="top">
+  <button class="star" id="star" type="button" aria-label="Étoile du Pôle Nord"><svg viewBox="0 0 60 60" aria-hidden="true"><path class="s" d="M30 3l7.6 17.2 18.7 1.8-14.1 12.4 4.1 18.4L30 43.3 13.7 52.8l4.1-18.4L3.7 22l18.7-1.8z"/></svg></button>
+  <div>
+    <h1>Le scanner officiel du Père Noël</h1>
+    <p>Sage ou pas sage ? Posez votre doigt sur le capteur, le Pôle Nord répond.</p>
+  </div>
+</header>
+
+<main class="main">
+<style>
+.main{max-width:1100px;margin:0 auto;padding:16px max(16px,5vw) 44px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:24px;align-items:start}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.dev{background:#fff;color:var(--ink);color-scheme:light;border-radius:30px;padding:clamp(16px,3vw,26px);box-shadow:10px 10px 0 var(--red2)}
+.dtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:14px;color:var(--mute);font-weight:800}
+.leds{display:flex;gap:6px}
+.leds i{width:11px;height:11px;border-radius:50%;background:#e6dcdd}
+.leds i.g{background:var(--green)}
+.leds i.r{background:var(--bad)}
+.scr{background:var(--screen);color:#fff;border-radius:18px;padding:18px 20px;min-height:250px;display:flex;flex-direction:column;justify-content:center}
+.st{font:700 19px "Nunito",sans-serif;margin:0;color:#dfe7f0}
+.st b{color:var(--gold)}
+.cur::after{content:"▍";animation:bl 1s steps(1) infinite;color:var(--gold);margin-left:2px}
+@keyframes bl{50%{opacity:0}}
+.rn{font:700 22px "Fredoka",sans-serif;margin:0;color:#dfe7f0}
+.pct{font:700 clamp(56px,9vw,76px)/1 "Fredoka",sans-serif;margin:4px 0 2px}
+.vd{font:700 22px "Fredoka",sans-serif;margin:0 0 10px}
+.obs{margin:0 0 10px;padding-left:1.1em;color:#dfe7f0;font-size:16px}
+.gift{font-weight:800;margin:0 0 12px}
+.cbtn{align-self:flex-start;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--gold);background:var(--gold);color:var(--ink);font-weight:800}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;margin-top:18px}
+label{display:block;font-weight:800;font-size:15px;margin:0 0 6px}
+.in{width:100%;min-height:52px;border-radius:14px;border:2px solid var(--line);font:800 18px "Nunito",sans-serif;padding:0 14px;color:var(--ink);background:#fff}
+.in:focus{outline:none;border-color:var(--red)}
+.hint{margin:8px 0 0;color:var(--mute);font-size:15px}
+.pad{width:170px;height:170px;border-radius:50%;border:0;background:#f6eff0;padding:0;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:pointer;box-shadow:inset 0 -6px 0 #e4d8da}
+.pad svg{width:100%;height:100%;display:block}
+.pad .ring{fill:none;stroke:#eadfe1;stroke-width:9}
+.pad .prog{fill:none;stroke:var(--green);stroke-width:9;stroke-linecap:round;transform:rotate(-90deg);transform-origin:85px 85px}
+.pad .fp path{fill:none;stroke:#c7b6b9;stroke-width:3.4;stroke-linecap:round;transition:stroke .2s}
+.pad .fp path.lit{stroke:var(--red)}
+.pad .scan{fill:var(--red);opacity:0}
+.pad.on .scan{opacity:.55;animation:sweep 1s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:translateY(-44px)}to{transform:translateY(44px)}}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr);margin-top:12px}.pad{margin:0 auto;width:150px;height:150px}.scr{min-height:190px}.hint{display:none}}
+</style>
+<section class="dev" aria-label="Le scanner">
+  <div class="dtop"><span>Modèle PN-2026 · Pôle Nord</span><span class="leds" aria-hidden="true"><i id="l1"></i><i id="l2"></i><i id="l3"></i></span></div>
+  <div class="scr" id="scr" aria-live="polite">
+    <p class="st cur">Scanner prêt. Entrez un prénom, puis posez votre doigt sur le capteur.</p>
+  </div>
+  <div class="row">
+    <div>
+      <label for="nm">Prénom à scanner</label>
+      <input class="in" id="nm" maxlength="24" placeholder="Par exemple : Tonton Marc" autocomplete="off">
+      <p class="hint">Maintenez le doigt sur le capteur pendant 3 secondes.</p>
+    </div>
+    <button class="pad" id="pad" type="button" aria-label="Capteur d'empreinte : maintenir appuyé 3 secondes">
+      <svg viewBox="0 0 170 170" aria-hidden="true">
+        <circle class="ring" cx="85" cy="85" r="78"/>
+        <circle class="prog" id="prog" cx="85" cy="85" r="78" stroke-dasharray="490" stroke-dashoffset="490"/>
+        <g class="fp" id="fp"></g>
+        <rect class="scan" x="40" y="83" width="90" height="4" rx="2"/>
+      </svg>
+    </button>
+  </div>
+</section>
+
+<style>
+.side{background:#fff;color:var(--ink);color-scheme:light;border-radius:24px;padding:22px;box-shadow:10px 10px 0 var(--red2)}
+.side h2{font:700 24px "Fredoka",sans-serif;margin:0 0 4px}
+.side .sub{margin:0 0 12px;color:var(--mute);font-size:15px}
+.rk{list-style:none;margin:0;padding:0}
+.rk li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.rk .n{font:700 18px "Fredoka",sans-serif;color:var(--mute)}
+.rk .who{font-weight:800;overflow-wrap:anywhere}
+.rk .who small{display:block;font-weight:700;color:var(--mute);font-size:13px}
+.rk .p{font:700 22px "Fredoka",sans-serif;white-space:nowrap}
+.empty{color:var(--mute);margin:8px 0}
+.clr{margin-top:12px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--mute);font-weight:800}
+</style>
+<aside class="side">
+  <h2>Classement de la soirée</h2>
+  <p class="sub">Qui est le plus sage de la famille ?</p>
+  <ol class="rk" id="rk"></ol>
+  <p class="empty" id="empty">Personne n'a encore été scanné ce soir.</p>
+  <button class="clr" id="clr" type="button">Effacer le classement</button>
+</aside>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(40,0,8,.7);display:grid;place-items:center;padding:16px;z-index:9}
+.ov[hidden]{display:none}
+.cert{background:#fff;color:var(--ink);color-scheme:light;width:min(560px,100%);max-height:calc(100% - 16px);overflow:auto;border-radius:10px;padding:clamp(22px,5vw,40px);border:10px solid var(--red);outline:3px dashed #fff;outline-offset:-18px;position:relative;text-align:center}
+.cert .k{font-weight:800;color:var(--red);margin:0}
+.cert h2{font:700 clamp(26px,5vw,34px)/1.1 "Fredoka",sans-serif;margin:4px 0 16px}
+.cert .who{font:700 clamp(30px,6vw,42px)/1.1 "Fredoka",sans-serif;margin:6px 0}
+.cert p{margin:0 0 10px}
+.sign{font:700 34px "Caveat",cursive;margin:10px 0 0}
+.stamp{display:inline-block;border:3px solid var(--green);color:var(--green);border-radius:50%;width:110px;height:110px;display:inline-grid;place-items:center;font-weight:800;font-size:13px;transform:rotate(-12deg);margin-top:8px;padding:10px;line-height:1.2}
+.stamp.bad{border-color:var(--bad);color:var(--bad)}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#f4ecee;color:var(--ink);font-size:24px;line-height:1}
+.cnote{color:var(--mute);font-size:14px;margin-top:12px!important}
+</style>
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-label="Certificat officiel">
+  <div class="cert">
+    <button class="x" id="cx" type="button" aria-label="Fermer">×</button>
+    <p class="k">Pôle Nord · Service des lutins</p>
+    <h2>Certificat officiel de sagesse</h2>
+    <p>Le Père Noël certifie que</p>
+    <p class="who" id="cw"></p>
+    <p id="ct"></p>
+    <p id="cd"></p>
+    <p class="sign">Le Père Noël</p>
+    <span class="stamp" id="cs"></span>
+    <p class="cnote">Faites une capture d'écran pour garder votre certificat.</p>
+  </div>
+</div>
+
+<script>
+{
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+const STATUS=["Lecture de l'empreinte…","Connexion sécurisée au Pôle Nord…","Consultation du registre des lutins…","Analyse des bêtises de l'année…","Vérification des légumes mangés en 2026…","Calcul du niveau de sagesse…"];
+const GOOD=["Fait des câlins de qualité supérieure.","A aidé à mettre la table sans qu'on le demande (au moins une fois).","A toujours un mot gentil pour les autres.","Partage ses chocolats… enfin, presque tous.","Rigole aux blagues de Tonton, même les moins drôles.","A dit merci au moins 412 fois cette année."];
+const BAD=["A mangé des chocolats du calendrier de l'Avent en avance.","A dit « j'arrive » il y a trois heures.","Laisse traîner ses chaussettes un peu partout.","Passe beaucoup trop de temps sur son téléphone.","A secoué un cadeau pour deviner ce qu'il y avait dedans.","A râlé pour faire la vaisselle."];
+
+const SCR=document.getElementById('scr'),NM=document.getElementById('nm'),PAD=document.getElementById('pad'),PROG=document.getElementById('prog');
+const FP=document.getElementById('fp');
+FP.innerHTML=[14,22,30,38,46].map((r,k)=>`<path d="M${85-r} ${85+r*0.35} A${r} ${r} 0 1 1 ${85+r} ${85+r*0.35}"/>`).join('')+'<path d="M85 85 v18"/><path d="M70 105 q15 12 30 0"/><path d="M60 118 q25 18 50 0"/>';
+const lines=[...FP.querySelectorAll('path')];
+
+let ac=null;
+function audio(){if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null}}
+function tone(f,d,t0,type){if(!ac)return;try{const t=ac.currentTime+(t0||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.15,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+0.05)}catch(e){}}
+const jingle=ok=>ok?[523,659,784,1047].forEach((f,k)=>tone(f,0.35,k*0.12)):[392,370,349,262].forEach((f,k)=>tone(f,0.45,k*0.22,'triangle'));
+
+let prank=false,taps=[];
+document.getElementById('star').addEventListener('click',e=>{
+  const now=Date.now();taps=taps.filter(t=>now-t<2000);taps.push(now);
+  if(taps.length>=3){taps=[];prank=!prank;e.currentTarget.classList.toggle('on',prank)}
+});
+
+function hash(s){let h=2026;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
+function score(name){
+  const n=norm(name);
+  if(prank){prank=false;document.getElementById('star').classList.remove('on');return 7+hash(n)%13}
+  if(n==='kelly')return 100;
+  return 35+hash(n)%66;
+}
+function verdict(p){
+  if(p>=90)return{t:'Ange du Pôle Nord',c:'var(--gold)',g:'Cadeau validé, avec un bonus !',ok:true,st:'Validé par les lutins'};
+  if(p>=70)return{t:'Sage (avec quelques petites bêtises)',c:'#5fd38d',g:'Cadeau validé.',ok:true,st:'Validé par les lutins'};
+  if(p>=50)return{t:'Le Père Noël hésite encore…',c:'#ffab52',g:'Cadeau en attente : encore un petit effort !',ok:true,st:'En cours de vérification'};
+  return{t:'Liste des pas sages !',c:'#ff7b8f',g:"Cadeau remplacé par du charbon… sauf rattrapage d'ici le 24.",ok:false,st:'Dossier transmis aux lutins'};
+}
+function pick(arr,h,k){return arr[(h>>>(k*3))%arr.length]}
+
+function setScr(html){SCR.innerHTML=html}
+function leds(a,b,c){['l1','l2','l3'].forEach((id,k)=>document.getElementById(id).className=[a,b,c][k]||'')}
+
+let hold=null;
+const DUR=3000;
+function start(e){
+  if(hold)return;
+  if(e&&e.pointerType)PAD.setPointerCapture(e.pointerId);
+  audio();
+  if(!NM.value.trim()){setScr('<p class="st">Entrez d\'abord <b>un prénom</b> au-dessus du capteur.</p>');NM.focus();tone(220,0.25,0,'square');leds('', '', 'r');return}
+  hold={t0:performance.now(),si:-1,raf:0};
+  PAD.classList.add('on');leds('g','','');
+  const loop=t=>{
+    if(!hold)return;
+    const k=Math.min(1,(t-hold.t0)/DUR);
+    PROG.style.strokeDashoffset=String(490*(1-k));
+    const lit=Math.floor(k*lines.length+0.0001);lines.forEach((l,i)=>l.classList.toggle('lit',i<lit));
+    const si=Math.min(STATUS.length-1,Math.floor(k*STATUS.length));
+    if(si!==hold.si){hold.si=si;setScr(`<p class="st cur">${STATUS[si]}</p>`);tone(880+si*60,0.08)}
+    if(k>=1){finish();return}
+    hold.raf=requestAnimationFrame(loop);
+  };
+  hold.raf=requestAnimationFrame(loop);
+}
+function stop(){
+  if(!hold)return;
+  cancelAnimationFrame(hold.raf);hold=null;
+  PAD.classList.remove('on');PROG.style.strokeDashoffset='490';lines.forEach(l=>l.classList.remove('lit'));
+  setScr('<p class="st">Scan interrompu ! Gardez le doigt posé <b>3 secondes</b>.</p>');leds('','','r');tone(200,0.3,0,'square');
+}
+let lastRes=null;
+function finish(){
+  cancelAnimationFrame(hold.raf);hold=null;PAD.classList.remove('on');
+  const name=NM.value.trim(),p=score(name),v=verdict(p),h=hash(norm(name));
+  const obs=p>=90?[pick(GOOD,h,1),pick(GOOD,h,2)]:p>=50?[pick(GOOD,h,1),pick(BAD,h,2)]:[pick(BAD,h,1),pick(BAD,h,2)];
+  if(obs[0]===obs[1])obs.pop();
+  setScr('<p class="st cur">Résultat reçu du Pôle Nord…</p>');leds('g','g','');
+  setTimeout(()=>{
+    setScr(`<p class="rn"></p><p class="pct" style="color:${v.c}">0 %</p><p class="vd" style="color:${v.c}">${v.t}</p><ul class="obs">${obs.map(o=>`<li>${o}</li>`).join('')}</ul><p class="gift">${v.g}</p><button class="cbtn" id="cb" type="button">Voir le certificat</button>`);
+    SCR.querySelector('.rn').textContent='Niveau de sagesse de '+name;
+    const el=SCR.querySelector('.pct'),t0=performance.now();
+    const count=t=>{const k=reduce?1:Math.min(1,(t-t0)/900);el.textContent=Math.round(p*k)+' %';if(k<1)requestAnimationFrame(count)};
+    requestAnimationFrame(count);
+    leds('g','g',v.ok?'g':'r');jingle(v.ok);
+    lastRes={name,p,v};
+    document.getElementById('cb').addEventListener('click',cert);
+    addRank(name,p,v.t);
+    PROG.style.strokeDashoffset='490';lines.forEach(l=>l.classList.remove('lit'));
+  },reduce?0:700);
+}
+PAD.addEventListener('pointerdown',e=>{e.preventDefault();start(e)});
+PAD.addEventListener('pointerup',stop);
+PAD.addEventListener('pointercancel',stop);
+PAD.addEventListener('lostpointercapture',stop);
+PAD.addEventListener('contextmenu',e=>e.preventDefault());
+PAD.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();start()}});
+PAD.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')stop()});
+
+const OV=document.getElementById('ov');
+function cert(){
+  if(!lastRes)return;
+  const {name,p,v}=lastRes;
+  document.getElementById('cw').textContent=name;
+  document.getElementById('ct').textContent=`a obtenu un niveau de sagesse de ${p} % : ${v.t}`;
+  document.getElementById('cd').textContent='Fait au Pôle Nord, le '+new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+'.';
+  const s=document.getElementById('cs');s.textContent=v.st;s.classList.toggle('bad',!v.ok);
+  OV.hidden=false;document.getElementById('cx').focus();
+}
+const closeC=()=>{OV.hidden=true};
+document.getElementById('cx').addEventListener('click',closeC);
+OV.addEventListener('click',e=>{if(e.target===OV)closeC()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!OV.hidden)closeC()});
+
+const KEY='scanner-noel-2026';
+let rank=[];
+try{rank=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(rank))rank=[]}catch(e){rank=[]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rank))}catch(e){}}
+function drawRank(){
+  const ol=document.getElementById('rk');ol.innerHTML='';
+  document.getElementById('empty').hidden=rank.length>0;
+  [...rank].sort((a,b)=>b.p-a.p).forEach((r,k)=>{
+    const li=document.createElement('li');
+    li.innerHTML='<span class="n"></span><span class="who"><span></span><small></small></span><span class="p"></span>';
+    li.querySelector('.n').textContent=k+1;
+    li.querySelector('.who span').textContent=String(r.n).slice(0,24);
+    li.querySelector('.who small').textContent=String(r.t||'');
+    li.querySelector('.p').textContent=Number(r.p)+' %';
+    ol.appendChild(li);
+  });
+}
+function addRank(n,p,t){const i=rank.findIndex(r=>norm(r.n)===norm(n));if(i>=0)rank[i]={n,p,t};else rank.push({n,p,t});save();drawRank()}
+document.getElementById('clr').addEventListener('click',()=>{rank=[];save();drawRank()});
+drawRank();
+}
+</script>
+</body>
+</html>
