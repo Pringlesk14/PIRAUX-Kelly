@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La boule à neige</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, tendre et magique : un cadeau numérique de Noël pour la famille
+   IDEA une vraie boule à neige qu'on secoue (téléphone ou souris) ; chaque tempête révèle un message
+   PICTURE la boule de verre sur son socle en bois, un village enneigé dedans, la neige qui tourbillonne pour de vrai
+   COLOUR fond bordeaux nuit, or, neige blanche, ciel bleu nuit dans la boule ; carte blanche
+   TYPE Fredoka 700 + Nunito, Caveat pour les messages écrits à la main
+   LAYOUT titre en haut, boule à gauche et message à droite ; téléphone : titre, boule, boutons, message */
+:root{color-scheme:dark;--bg:#3b0d18;--bg2:#240610;--gold:#f2c14e;--ink:#3b0d18;--mute:#7a5a62;--line:#efe3e5}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:#fff;font:17px/1.55 "Nunito",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1100px;margin:0 auto;padding:28px max(16px,5vw) 4px}
+.top h1{font:700 clamp(32px,5.2vw,52px)/1.05 "Fredoka",sans-serif;margin:0 0 8px}
+.top p{margin:0;color:#f0d9dd;max-width:40em}
+.top .ex{margin-top:6px;font-size:14px;color:#c9a3ab}
+</style>
+<header class="top">
+  <h1>La boule à neige de la famille</h1>
+  <p>Secouez la boule : chaque tempête de neige fait apparaître un message pour la famille.</p>
+  <p class="ex">Exemple : les messages et le nom sur le socle sont à remplacer par les vôtres.</p>
+</header>
+
+<style>
+.stage{max-width:1100px;margin:0 auto;padding:14px max(16px,5vw) 44px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 36px;align-items:center}
+.gw{position:relative;max-width:520px;width:100%;margin:0 auto}
+#globe{aspect-ratio:1/1.12;width:100%;touch-action:pan-y;cursor:grab;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+#globe.drag{transition:none;cursor:grabbing}
+#globe.wig{animation:wig .6s}
+@keyframes wig{20%{transform:translateX(-18px) rotate(-3deg)}45%{transform:translateX(16px) rotate(3deg)}70%{transform:translateX(-8px) rotate(-1.5deg)}}
+#cv{width:100%;height:100%;display:block}
+.ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:10px}
+.btn{min-height:50px;padding:0 22px;border-radius:999px;border:2px solid var(--gold);background:var(--gold);color:var(--ink);font-weight:800;font-size:16px}
+.btn:hover{filter:brightness(1.07)}
+.btn.alt{background:transparent;color:var(--gold)}
+.btn[hidden]{display:none}
+.tip{text-align:center;color:#e6c7cd;font-size:15px;margin:8px 0 0}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}.gw{max-width:380px}}
+</style>
+<main class="stage">
+  <div>
+    <div class="gw">
+      <div id="globe" role="img" aria-label="Une boule à neige avec une petite maison et un sapin. Glissez-la ou secouez votre téléphone pour faire tomber la neige."><canvas id="cv"></canvas></div>
+    </div>
+    <div class="ctl">
+      <button class="btn" id="shake" type="button">Secouer la boule</button>
+      <button class="btn alt" id="mot" type="button" hidden>Secouer mon téléphone</button>
+      <button class="btn alt" id="snd" type="button" aria-pressed="true">Son : oui</button>
+    </div>
+    <p class="tip" id="tip">Astuce : attrapez la boule et glissez-la de gauche à droite.</p>
+  </div>
+
+  <style>
+  .card{background:#fff;color:var(--ink);color-scheme:light;border-radius:22px;padding:clamp(22px,4vw,36px);box-shadow:8px 8px 0 var(--bg2);min-height:260px;display:flex;flex-direction:column;justify-content:center}
+  .cnt{margin:0 0 6px;font-weight:800;color:#b3263f}
+  .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:18px}
+  .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .5s}
+  .msg{font:700 clamp(30px,4.2vw,40px)/1.15 "Caveat",cursive;margin:0;transition:opacity .6s,transform .6s}
+  .msg.off{opacity:0;transform:translateY(8px)}
+  .sig{font:700 26px "Caveat",cursive;color:var(--mute);margin:12px 0 0;min-height:1.2em}
+  @media(max-width:820px){.card{order:-1;min-height:0;padding:16px 20px}.msg{font-size:30px}.sig{margin-top:4px;font-size:22px}.bar{margin-bottom:10px}.gw{max-width:300px}.btn{min-height:46px;padding:0 16px;font-size:15px}.top h1{font-size:30px}}
+  </style>
+  <section class="card" aria-live="polite">
+    <p class="cnt" id="cnt">Message 0 sur 8</p>
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+    <p class="msg" id="msg">Secouez la boule pour faire apparaître le premier message…</p>
+    <p class="sig" id="sig"></p>
+  </section>
+</main>
+
+<script>
+{
+const PLATE='Notre famille';
+const MSGS=[
+  "Joyeux Noël à la plus belle famille du monde !",
+  "Merci Mamie pour tes plats qui ont le goût de l'enfance.",
+  "Le meilleur moment de 2026 ? Quand on était tous réunis.",
+  "Promis, cette année personne ne se dispute pour la dernière part de bûche.",
+  "Merci Papa et Maman d'être toujours là pour moi.",
+  "Que 2027 nous apporte autant de fous rires que 2026.",
+  "Peu importe où on est, on reste ensemble.",
+  "Je vous aime fort. Joyeux Noël !"
+];
+const FROM='Kelly';
+
+const reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+const GL=document.getElementById('globe'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const MSG=document.getElementById('msg'),SIG=document.getElementById('sig'),CNT=document.getElementById('cnt'),BAR=document.getElementById('bar');
+let W=0,H=0,R=0,cx=0,cy=0,dpr=1,back=null,front=null,parts=[];
+const tilt={x:0,y:1};
+let seed=5;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+
+const floorY=x=>cy+R*0.5-R*0.11*Math.exp(-(((x-cx-R*0.28)/(R*0.4))**2))-R*0.06*Math.exp(-(((x-cx+R*0.4)/(R*0.3))**2));
+function layer(){const c=document.createElement('canvas');c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);const g=c.getContext('2d');g.scale(dpr,dpr);return [c,g]}
+function tri(g,a,b,c,f){g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.closePath();g.fillStyle=f;g.fill()}
+function tree(g,x,s){
+  const y=floorY(x);
+  g.fillStyle='#5a3418';g.fillRect(x-s*0.06,y-s*0.2,s*0.12,s*0.2);
+  [[0.2,0.9,'#1f6b46'],[0.45,0.72,'#22784e'],[0.68,0.52,'#279056']].forEach(([h,w,c])=>{
+    tri(g,[x-s*w/2,y-s*h],[x,y-s*(h+0.42)],[x+s*w/2,y-s*h],c);
+    tri(g,[x-s*w*0.18,y-s*(h+0.3)],[x,y-s*(h+0.42)],[x+s*w*0.18,y-s*(h+0.3)],'#f4f8fb');
+  });
+  return y-s*1.1;
+}
+function star(g,x,y,r){g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*0.45:r;g.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a))}g.closePath();g.fillStyle='#f2c14e';g.fill()}
+
+function build(){
+  let g;
+  [back,g]=layer();
+  g.save();g.beginPath();g.arc(cx,cy,R*0.97,0,Math.PI*2);g.clip();
+  const sky=g.createLinearGradient(0,cy-R,0,cy+R);sky.addColorStop(0,'#16244a');sky.addColorStop(1,'#46679a');
+  g.fillStyle=sky;g.fillRect(cx-R,cy-R,R*2,R*2);
+  seed=9;g.fillStyle='rgba(255,255,255,.6)';for(let k=0;k<22;k++){const a=rnd()*Math.PI*2,d=Math.sqrt(rnd())*R*0.85,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(y<floorY(x)-R*0.5){g.beginPath();g.arc(x,y,R*0.006+rnd()*R*0.006,0,7);g.fill()}}
+  g.beginPath();g.moveTo(cx-R,cy+R);for(let x=cx-R;x<=cx+R;x+=4)g.lineTo(x,floorY(x));g.lineTo(cx+R,cy+R);g.closePath();
+  const snow=g.createLinearGradient(0,cy+R*0.3,0,cy+R);snow.addColorStop(0,'#ffffff');snow.addColorStop(1,'#c8d8e6');g.fillStyle=snow;g.fill();
+  const hx=cx-R*0.3,hy=floorY(hx)+R*0.02,s=R;
+  g.fillStyle='#c8473a';g.fillRect(hx-s*0.18,hy-s*0.27,s*0.36,s*0.27);
+  g.fillStyle='rgba(0,0,0,.18)';g.fillRect(hx+s*0.06,hy-s*0.27,s*0.12,s*0.27);
+  g.fillStyle='#7a2a22';g.fillRect(hx+s*0.06,hy-s*0.5,s*0.06,s*0.14);
+  tri(g,[hx-s*0.24,hy-s*0.25],[hx,hy-s*0.47],[hx+s*0.24,hy-s*0.25],'#7a2a22');
+  tri(g,[hx-s*0.26,hy-s*0.24],[hx,hy-s*0.49],[hx-s*0.02,hy-s*0.4],'#f4f8fb');
+  tri(g,[hx+s*0.26,hy-s*0.24],[hx,hy-s*0.49],[hx+s*0.02,hy-s*0.4],'#e3ecf3');
+  g.save();g.shadowColor='#ffd166';g.shadowBlur=s*0.06;g.fillStyle='#ffd166';
+  g.fillRect(hx-s*0.13,hy-s*0.2,s*0.08,s*0.07);g.fillRect(hx+s*0.05,hy-s*0.2,s*0.08,s*0.07);g.restore();
+  g.fillStyle='#5a2a18';g.fillRect(hx-s*0.035,hy-s*0.12,s*0.07,s*0.12);
+  const top=tree(g,cx+R*0.3,R*0.62);star(g,cx+R*0.3,top-R*0.02,R*0.05);
+  tree(g,cx+R*0.66,R*0.32);tree(g,cx-R*0.68,R*0.28);
+  g.restore();
+
+  [front,g]=layer();
+  const sheen=g.createRadialGradient(cx-R*0.35,cy-R*0.45,0,cx-R*0.35,cy-R*0.45,R*1.1);sheen.addColorStop(0,'rgba(255,255,255,.22)');sheen.addColorStop(.5,'rgba(255,255,255,.04)');sheen.addColorStop(1,'rgba(255,255,255,0)');
+  g.beginPath();g.arc(cx,cy,R*0.97,0,Math.PI*2);g.fillStyle=sheen;g.fill();
+  g.beginPath();g.arc(cx,cy,R*0.985,0,Math.PI*2);g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=Math.max(2,R*0.022);g.stroke();
+  g.beginPath();g.arc(cx,cy,R*0.86,Math.PI*1.1,Math.PI*1.4);g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=R*0.045;g.lineCap='round';g.stroke();
+  g.beginPath();g.arc(cx+R*0.55,cy-R*0.5,R*0.035,0,7);g.fillStyle='rgba(255,255,255,.5)';g.fill();
+  const bt=cy+R*0.8,bb=bt+R*0.46;
+  g.beginPath();g.ellipse(cx,bb+R*0.03,R*0.95,R*0.07,0,0,7);g.fillStyle='rgba(0,0,0,.35)';g.fill();
+  g.beginPath();g.moveTo(cx-R*0.7,bt);g.lineTo(cx+R*0.7,bt);g.lineTo(cx+R*0.86,bb);g.lineTo(cx-R*0.86,bb);g.closePath();
+  const wood=g.createLinearGradient(cx-R*0.86,0,cx+R*0.86,0);wood.addColorStop(0,'#4a2410');wood.addColorStop(.35,'#8a4a26');wood.addColorStop(1,'#3d1d0c');
+  g.fillStyle=wood;g.fill();
+  g.fillStyle='#f2c14e';g.fillRect(cx-R*0.71,bt,R*1.42,R*0.07);
+  g.fillStyle='#c9952f';g.fillRect(cx-R*0.71,bt+R*0.05,R*1.42,R*0.02);
+  const pw=R*0.9,ph=R*0.2,px=cx-pw/2,py=bt+R*0.15;
+  const gold=g.createLinearGradient(px,py,px,py+ph);gold.addColorStop(0,'#f8d77a');gold.addColorStop(1,'#d9a73a');
+  g.beginPath();if(g.roundRect)g.roundRect(px,py,pw,ph,R*0.03);else g.rect(px,py,pw,ph);g.fillStyle=gold;g.fill();
+  g.fillStyle='#3b0d18';g.font=`700 ${Math.round(R*0.11)}px Fredoka, sans-serif`;g.textAlign='center';g.textBaseline='middle';
+  g.fillText(PLATE,cx,py+ph/2+1,pw*0.9);
+}
+function makeParts(){
+  const n=reduce?90:200;parts=[];seed=21;
+  for(let k=0;k<n;k++){const a=rnd()*Math.PI*2,d=Math.sqrt(rnd())*R*0.9,x=cx+Math.cos(a)*d;let y=cy+Math.sin(a)*d;y=Math.min(y,floorY(x)-2);
+    parts.push({x,y,vx:(rnd()-.5)*R*0.05,vy:rnd()*R*0.05,r:R*(0.01+rnd()*0.017),rest:false})}
+}
+function resize(){
+  const w=GL.clientWidth,h=GL.clientHeight;if(!w||!h)return;
+  const old=R;W=w;H=h;dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  R=Math.min(W*0.46,H/2.42);cx=W/2;cy=R*1.04;
+  build();
+  if(!old||Math.abs(R-old)>1)makeParts();
+}
+const ro=new ResizeObserver(resize);ro.observe(GL);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(R)build()});
+
+function step(dt){
+  const g=R*0.35,gx=g*tilt.x,gy=g*tilt.y,k=Math.pow(0.12,dt),wake=Math.abs(tilt.x)>0.25;
+  for(const p of parts){
+    if(p.rest&&!wake)continue;
+    p.vx+=gx*dt+(Math.random()-.5)*R*0.03*dt*60*0.05;p.vy+=gy*dt;
+    p.vx*=k;p.vy*=k;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    const dx=p.x-cx,dy=p.y-cy,d=Math.hypot(dx,dy)||1,lim=R*0.94-p.r;
+    if(d>lim){const nx=dx/d,ny=dy/d;p.x=cx+nx*lim;p.y=cy+ny*lim;const vn=p.vx*nx+p.vy*ny;if(vn>0){p.vx-=1.5*vn*nx;p.vy-=1.5*vn*ny}}
+    const fy=floorY(p.x)-p.r*0.5;
+    if(p.y>fy){p.y=fy;if(p.vy<R*0.5){p.vy=0;p.vx*=0.6;if(Math.abs(p.vx)<R*0.04&&!wake)p.rest=true}else p.vy*=-0.25}
+  }
+}
+function paint(){
+  ctx.clearRect(0,0,W,H);
+  if(!back)return;
+  ctx.drawImage(back,0,0,W,H);
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R*0.97,0,Math.PI*2);ctx.clip();
+  ctx.fillStyle='rgba(255,255,255,.95)';ctx.beginPath();
+  for(const p of parts){ctx.moveTo(p.x+p.r,p.y);ctx.arc(p.x,p.y,p.r,0,Math.PI*2)}
+  ctx.fill();ctx.restore();
+  ctx.drawImage(front,0,0,W,H);
+}
+let last=performance.now();
+function frame(t){const dt=Math.min(0.033,(t-last)/1000);last=t;if(R){step(dt);paint()}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+let ac=null,sound=true;
+function audio(){if(ac||!window.AudioContext&&!window.webkitAudioContext)return;try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null}}
+function chime(){
+  if(!sound||!ac)return;
+  try{const t=ac.currentTime;[[1046.5,0],[1568,0.12],[2093,0.24]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(0.18,t+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d+1.2);o.connect(g).connect(ac.destination);o.start(t+d);o.stop(t+d+1.3)})}catch(e){}
+}
+
+let mi=0,rt=0;
+function shake(S){
+  for(const p of parts){p.rest=false;p.vx+=(Math.random()-.5)*S*2;p.vy-=(0.3+Math.random())*S}
+  clearTimeout(rt);rt=setTimeout(reveal,reduce?300:1600);
+}
+function reveal(){
+  if(mi>=MSGS.length)mi=0;
+  const t=MSGS[mi];mi++;
+  MSG.classList.add('off');
+  setTimeout(()=>{MSG.textContent=t;SIG.textContent=mi===MSGS.length?'— '+FROM:'';MSG.classList.remove('off')},reduce?0:350);
+  CNT.textContent=mi===MSGS.length?`Message ${mi} sur ${MSGS.length} · secouez encore pour recommencer`:`Message ${mi} sur ${MSGS.length}`;
+  BAR.style.width=(mi/MSGS.length*100)+'%';
+  chime();
+}
+function wiggle(){GL.classList.remove('wig');void GL.offsetWidth;GL.classList.add('wig')}
+document.getElementById('shake').addEventListener('click',()=>{audio();wiggle();shake(R*1.6)});
+const SND=document.getElementById('snd');
+SND.addEventListener('click',()=>{sound=!sound;SND.textContent='Son : '+(sound?'oui':'non');SND.setAttribute('aria-pressed',String(sound));audio()});
+
+let drag=null;
+GL.addEventListener('pointerdown',e=>{audio();drag={x0:e.clientX,lx:e.clientX};GL.classList.add('drag');GL.setPointerCapture(e.pointerId)});
+GL.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.lx;drag.lx=e.clientX;
+  const off=Math.max(-46,Math.min(46,e.clientX-drag.x0));
+  GL.style.transform=`translateX(${off}px) rotate(${off*0.07}deg)`;
+  if(Math.abs(dx)>1){for(const p of parts){p.rest=false;p.vx-=dx*R*0.035;p.vy-=Math.abs(dx)*R*0.012*Math.random()}clearTimeout(rt);rt=setTimeout(reveal,reduce?300:1600)}
+});
+const endDrag=()=>{if(!drag)return;drag=null;GL.classList.remove('drag');GL.style.transform=''};
+GL.addEventListener('pointerup',endDrag);GL.addEventListener('pointercancel',endDrag);
+
+const MOT=document.getElementById('mot'),TIP=document.getElementById('tip');
+const touch=window.matchMedia('(pointer:coarse)').matches&&typeof DeviceMotionEvent!=='undefined';
+if(touch)MOT.hidden=false;
+let lastShake=0;
+function onMotion(e){
+  const a=e.acceleration&&e.acceleration.x!=null?e.acceleration:null;
+  let m=0;
+  if(a)m=Math.hypot(a.x||0,a.y||0,a.z||0);
+  else if(e.accelerationIncludingGravity){const b=e.accelerationIncludingGravity;m=Math.abs(Math.hypot(b.x||0,b.y||0,b.z||0)-9.81)}
+  const now=performance.now();
+  if(m>11&&now-lastShake>120){lastShake=now;shake(Math.min(R*2.4,m*R*0.08))}
+}
+function onOrient(e){if(e.gamma==null)return;const g=Math.max(-60,Math.min(60,e.gamma))*Math.PI/180;tilt.x=Math.sin(g);tilt.y=Math.max(0.35,Math.cos(g))}
+MOT.addEventListener('click',async()=>{
+  audio();
+  try{
+    if(typeof DeviceMotionEvent.requestPermission==='function'){const r=await DeviceMotionEvent.requestPermission();if(r!=='granted')throw new Error('refus')}
+    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){try{await DeviceOrientationEvent.requestPermission()}catch(e){}}
+    window.addEventListener('devicemotion',onMotion);window.addEventListener('deviceorientation',onOrient);
+    MOT.textContent='Mouvement activé';MOT.disabled=true;TIP.textContent='Secouez votre téléphone… et penchez-le pour faire glisser la neige !';
+  }catch(e){TIP.textContent='Le mouvement du téléphone n\'est pas disponible ici : utilisez le bouton ou glissez la boule.'}
+});
+}
+</script>
+</body>
+</html>
