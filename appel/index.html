@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L'appel du Père Noël</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, magique et rassurant : un appel du Père Noël pour un enfant
+   IDEA un vrai appel vidéo entrant : le parent prépare en secret, l'enfant décroche
+   PICTURE le Père Noël dans son atelier, en plein écran, qui parle (bouche, clignements), avec l'interface d'un appel vidéo
+   COLOUR atelier bois chaud, rouge Père Noël, or ; espace parents vert sapin et blanc
+   TYPE Fredoka 700 + Nunito
+   LAYOUT parents : une colonne calme ; appel : plein écran, barre en haut, sous-titres et réponses en bas */
+:root{color-scheme:dark;--pine:#12352a;--red:#c62f2f;--red2:#9b1f22;--gold:#f2b632;--ink:#211a17;--mute:#6c625e;--line:#ece4dc;--ok:#1f9d55}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--pine);color:#fff;font:17px/1.55 "Nunito",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.setup{max-width:700px;margin:0 auto;padding:30px max(16px,5vw) 48px}
+.setup h1{font:700 clamp(32px,5.5vw,48px)/1.05 "Fredoka",sans-serif;margin:0 0 10px}
+.setup .lead{color:#d6e8df;margin:0 0 18px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 20px;padding:0;list-style:none}
+.steps li{background:rgba(255,255,255,.08);border-radius:14px;padding:12px 14px;font-size:15px;color:#e6f1ec}
+.steps b{display:block;font:700 22px "Fredoka",sans-serif;color:var(--gold)}
+@media(max-width:560px){.steps{grid-template-columns:minmax(0,1fr)}}
+.form{background:#fff;color:var(--ink);color-scheme:light;border-radius:22px;padding:clamp(20px,4vw,32px);box-shadow:8px 8px 0 #0a231b}
+.form h2{font:700 24px "Fredoka",sans-serif;margin:0 0 4px}
+.form .ex{margin:0 0 16px;color:var(--mute);font-size:14px}
+.f{margin:0 0 16px}
+.f label,.f legend{display:block;font-weight:800;margin:0 0 6px}
+.f small{display:block;color:var(--mute);font-size:14px;margin:-2px 0 6px}
+.in{width:100%;min-height:50px;border-radius:12px;border:2px solid var(--line);font:700 17px "Nunito",sans-serif;padding:0 14px;color:var(--ink);background:#fff}
+.in:focus{outline:none;border-color:var(--red)}
+fieldset{border:0;padding:0;margin:0 0 16px}
+.rad{display:grid;gap:8px}
+.rad label{display:flex;gap:10px;align-items:center;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:700;margin:0;cursor:pointer}
+.rad input{width:20px;height:20px;accent-color:var(--red)}
+.rad label:has(input:checked){border-color:var(--red);background:#fdf0f0}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.btn{min-height:52px;padding:0 22px;border-radius:999px;border:2px solid var(--red);background:var(--red);color:#fff;font-weight:800;font-size:16px}
+.btn:hover{background:var(--red2);border-color:var(--red2)}
+.btn.alt{background:#fff;color:var(--red)}
+.btn.alt:hover{background:#fdf0f0}
+.linkbox{margin-top:14px;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.note{margin:16px 0 0;font-size:14px;color:var(--mute)}
+</style>
+<section class="setup" id="setup" hidden>
+  <h1>L'appel vidéo du Père Noël</h1>
+  <p class="lead">Préparez l'appel en secret. L'enfant reçoit ensuite un appel vidéo du Père Noël qui lui parle, lit le rapport des lutins, lui pose des questions… et attend qu'il ait fini de répondre.</p>
+  <ol class="steps">
+    <li><b>1</b>Remplissez la fiche de l'enfant, en cachette.</li>
+    <li><b>2</b>Lancez l'appel ici ou envoyez le lien sur sa tablette.</li>
+    <li><b>3</b>Montez le son : le Père Noël appelle !</li>
+  </ol>
+  <form class="form" id="form" autocomplete="off">
+    <h2>La fiche des lutins</h2>
+    <p class="ex">Exemple pré-rempli : remplacez par les informations de votre enfant.</p>
+    <div class="f"><label for="pn">Prénom de l'enfant</label><input class="in" id="pn" maxlength="20" required value="Léo"></div>
+    <fieldset class="f"><legend>Verdict du Père Noël</legend>
+      <div class="rad">
+        <label><input type="radio" name="vd" value="sage" checked> Sage : il est sur la liste des enfants sages</label>
+        <label><input type="radio" name="vd" value="presque"> Presque sage : encore un petit effort</label>
+        <label><input type="radio" name="vd" value="coquin"> Un peu coquin : il doit se rattraper avant Noël</label>
+      </div>
+    </fieldset>
+    <div class="f"><label for="gd">Une bonne action de l'année</label><small>Écrivez la phrase comme le Père Noël va la dire, en commençant par « tu ».</small><input class="in" id="gd" maxlength="110" value="tu as aidé Maman à mettre la table"></div>
+    <div class="f"><label for="bd">Une petite bêtise (facultatif)</label><small>Restez gentil : le Père Noël demandera juste un petit effort.</small><input class="in" id="bd" maxlength="110" value="tu as oublié de ranger ta chambre quelques fois"></div>
+    <div class="f"><label for="gf">Le cadeau demandé (facultatif)</label><input class="in" id="gf" maxlength="60" value="un vélo rouge"></div>
+    <div class="acts">
+      <button class="btn" type="submit">Lancer l'appel sur cet appareil</button>
+      <button class="btn alt" type="button" id="cp">Copier le lien à envoyer</button>
+    </div>
+    <p class="linkbox" id="lk" aria-live="polite"></p>
+    <p class="note">Le micro sert seulement à savoir quand l'enfant a fini de parler : sa voix n'est ni enregistrée ni envoyée. Sans micro, l'enfant répond avec des boutons.</p>
+  </form>
+</section>
+
+<style>
+.call{position:fixed;inset:0;background:#120806;overflow:hidden;color:#fff}
+.feed{position:absolute;inset:0;transition:filter .6s}
+.feed svg{width:100%;height:100%;display:block}
+.call.ringing .feed{filter:blur(10px) brightness(.55)}
+#head{animation:bob 4.5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}
+@keyframes bob{50%{transform:rotate(1.4deg) translateY(2px)}}
+#eyes{animation:blink 5.5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+#mouth{transform-box:fill-box;transform-origin:center;transform:scaleY(.3);transition:transform .15s}
+.call.talk #mouth{animation:talk .26s ease-in-out infinite alternate}
+@keyframes talk{from{transform:scaleY(.35)}to{transform:scaleY(1.45)}}
+#pom{animation:sway 3s ease-in-out infinite;transform-box:fill-box;transform-origin:left center}
+@keyframes sway{50%{transform:rotate(8deg)}}
+.lt{animation:tw 1.6s ease-in-out infinite alternate}
+.lt:nth-child(2n){animation-delay:.8s}
+@keyframes tw{to{opacity:.35}}
+</style>
+<section class="call" id="call" hidden>
+  <div class="feed" aria-hidden="true">
+    <svg id="scene" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d2c1a"/><stop offset="1" stop-color="#2e110a"/></linearGradient>
+        <linearGradient id="coat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d23a36"/><stop offset=".7" stop-color="#c62f2f"/><stop offset="1" stop-color="#8f1d1f"/></linearGradient>
+        <radialGradient id="glow" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".35"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect x="-700" width="1800" height="640" fill="url(#wall)"/>
+      <g fill="#5a2414" opacity=".55"><rect x="-700" y="0" width="1800" height="6"/><rect x="-700" y="120" width="1800" height="3"/><rect x="-700" y="240" width="1800" height="3"/><rect x="-700" y="360" width="1800" height="3"/><rect x="-700" y="480" width="1800" height="3"/></g>
+      <rect x="22" y="70" width="112" height="140" rx="6" fill="#16264a" stroke="#c99a6b" stroke-width="8"/>
+      <path d="M78 70v140M22 140h112" stroke="#c99a6b" stroke-width="5"/>
+      <g fill="#fff" opacity=".8"><circle cx="40" cy="95" r="2"/><circle cx="60" cy="120" r="1.6"/><circle cx="100" cy="90" r="2"/><circle cx="118" cy="125" r="1.5"/><circle cx="45" cy="170" r="1.8"/><circle cx="96" cy="160" r="2"/><circle cx="120" cy="190" r="1.5"/></g>
+      <path d="M18 212h120v8H18z" fill="#f4f1ea"/>
+      <rect x="272" y="160" width="128" height="9" fill="#8a5434"/><rect x="272" y="270" width="128" height="9" fill="#8a5434"/>
+      <rect x="282" y="122" width="34" height="38" fill="#2f7d4f"/><rect x="296" y="122" width="6" height="38" fill="#f2b632"/>
+      <rect x="324" y="134" width="28" height="26" fill="#f2b632"/><rect x="335" y="134" width="6" height="26" fill="#c62f2f"/>
+      <rect x="358" y="112" width="34" height="48" fill="#3a6fb5"/><rect x="372" y="112" width="6" height="48" fill="#fff"/>
+      <rect x="290" y="236" width="40" height="34" fill="#c62f2f"/><rect x="306" y="236" width="7" height="34" fill="#fff"/>
+      <rect x="340" y="226" width="30" height="44" fill="#7b4bb5"/><rect x="352" y="226" width="6" height="44" fill="#f2b632"/>
+      <path d="M-700 40 Q-500 70 -300 40 T100 40 T500 40 T900 40 T1100 40" fill="none" stroke="#2a1a10" stroke-width="2"/>
+      <g><circle class="lt" cx="30" cy="44" r="6" fill="#f2b632"/><circle class="lt" cx="80" cy="56" r="6" fill="#e5484d"/><circle class="lt" cx="130" cy="57" r="6" fill="#4cc38a"/><circle class="lt" cx="180" cy="45" r="6" fill="#5fa8ff"/><circle class="lt" cx="230" cy="36" r="6" fill="#f2b632"/><circle class="lt" cx="280" cy="42" r="6" fill="#e5484d"/><circle class="lt" cx="330" cy="50" r="6" fill="#4cc38a"/><circle class="lt" cx="380" cy="47" r="6" fill="#5fa8ff"/><circle class="lt" cx="-260" cy="44" r="6" fill="#e5484d"/><circle class="lt" cx="-170" cy="54" r="6" fill="#f2b632"/><circle class="lt" cx="-80" cy="50" r="6" fill="#4cc38a"/><circle class="lt" cx="470" cy="50" r="6" fill="#f2b632"/><circle class="lt" cx="560" cy="42" r="6" fill="#e5484d"/><circle class="lt" cx="650" cy="52" r="6" fill="#5fa8ff"/></g>
+      <ellipse cx="200" cy="330" rx="230" ry="260" fill="url(#glow)"/>
+      <path d="M30 640 C40 520 110 468 200 468 C290 468 360 520 370 640Z" fill="url(#coat)"/>
+      <rect x="186" y="470" width="28" height="170" fill="#f4f0e8"/>
+      <g id="head">
+        <circle cx="128" cy="306" r="17" fill="#e8b08b"/><circle cx="272" cy="306" r="17" fill="#e8b08b"/>
+        <ellipse cx="200" cy="300" rx="74" ry="84" fill="#f3c6a2"/>
+        <circle cx="158" cy="322" r="17" fill="#ec8a80" opacity=".5"/><circle cx="242" cy="322" r="17" fill="#ec8a80" opacity=".5"/>
+        <g fill="#e4dfd6"><circle cx="134" cy="352" r="40"/><circle cx="266" cy="352" r="40"/><circle cx="200" cy="452" r="46"/></g>
+        <g fill="#f8f6f1"><circle cx="124" cy="326" r="28"/><circle cx="276" cy="326" r="28"/><circle cx="142" cy="356" r="40"/><circle cx="258" cy="356" r="40"/><circle cx="168" cy="392" r="44"/><circle cx="232" cy="392" r="44"/><circle cx="200" cy="404" r="48"/><circle cx="156" cy="428" r="34"/><circle cx="244" cy="428" r="34"/><circle cx="200" cy="446" r="42"/><circle cx="200" cy="482" r="28"/></g>
+        <g id="mouth"><ellipse cx="200" cy="358" rx="19" ry="11" fill="#5b1a1a"/><ellipse cx="200" cy="363" rx="10" ry="5" fill="#c4545a"/></g>
+        <path d="M200 342C186 326 150 326 136 350C156 344 176 354 200 352Z" fill="#fbfaf6"/>
+        <path d="M200 342C214 326 250 326 264 350C244 344 224 354 200 352Z" fill="#fbfaf6"/>
+        <ellipse cx="200" cy="322" rx="14" ry="12" fill="#e5937c"/>
+        <g id="eyes"><ellipse cx="172" cy="292" rx="7" ry="9" fill="#2a1a14"/><ellipse cx="228" cy="292" rx="7" ry="9" fill="#2a1a14"/><circle cx="174.5" cy="288.5" r="2.2" fill="#fff"/><circle cx="230.5" cy="288.5" r="2.2" fill="#fff"/></g>
+        <g fill="rgba(255,255,255,.1)" stroke="#d8a943" stroke-width="3"><circle cx="172" cy="293" r="17"/><circle cx="228" cy="293" r="17"/></g>
+        <path d="M189 292Q200 285 211 292" fill="none" stroke="#d8a943" stroke-width="3"/>
+        <path d="M152 268Q170 255 190 266M210 266Q230 255 248 268" fill="none" stroke="#f8f6f1" stroke-width="9" stroke-linecap="round"/>
+        <path d="M122 252C124 190 170 148 232 150C284 152 314 192 320 226C302 210 272 202 252 210C262 224 270 238 274 252Z" fill="#c62f2f"/>
+        <path d="M232 150C284 152 314 192 320 226C302 210 272 202 252 210C246 190 240 168 232 150Z" fill="#9b1f22" opacity=".45"/>
+        <rect x="110" y="236" width="180" height="36" rx="18" fill="#f8f6f1"/>
+        <circle id="pom" cx="322" cy="228" r="21" fill="#f8f6f1"/>
+      </g>
+    </svg>
+  </div>
+
+  <style>
+  .bar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 16px 26px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+  .bar b{font:700 19px "Fredoka",sans-serif;display:block;line-height:1.1}
+  .bar small{color:#e8dcd4;font-size:14px}
+  .rec{width:10px;height:10px;border-radius:50%;background:#ff4d4d;flex:none;animation:tw 1s infinite alternate}
+  .tm{margin-left:auto;font:700 16px "Nunito",sans-serif;background:rgba(0,0,0,.4);padding:4px 10px;border-radius:99px}
+  .pip{position:absolute;right:14px;top:84px;width:96px;height:124px;border-radius:16px;background:#2b3d5a;border:3px solid rgba(255,255,255,.8);display:grid;place-items:center;align-content:center;gap:4px;overflow:hidden}
+  .pip .av{width:52px;height:52px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;font:700 24px "Fredoka",sans-serif;box-shadow:0 0 0 calc(var(--lv,0)*14px) rgba(76,195,138,.55);transition:box-shadow .08s}
+  .pip span{font-weight:800;font-size:14px;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bot{position:absolute;left:0;right:0;bottom:0;padding:40px 16px max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.75) 30%);display:grid;gap:12px;justify-items:center}
+  .subs{max-width:640px;width:100%;background:rgba(20,10,8,.78);border-radius:18px;padding:12px 16px;min-height:78px}
+  .subs .who{font-weight:800;color:var(--gold);font-size:14px;margin:0}
+  .subs .tx{margin:2px 0 0;font:700 clamp(19px,3vw,23px)/1.3 "Nunito",sans-serif}
+  .ans{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;min-height:56px}
+  .ab{min-height:56px;padding:0 26px;border-radius:999px;border:0;background:var(--ok);color:#fff;font-weight:800;font-size:18px}
+  .lis{display:flex;align-items:center;gap:8px;font-weight:800;color:#c8f5dc}
+  .lis i{width:12px;height:12px;border-radius:50%;background:#4cc38a;animation:tw .6s infinite alternate}
+  .hang{width:62px;height:62px;border-radius:50%;border:0;background:#e5383b;display:grid;place-items:center}
+  .hang svg{width:30px;height:30px}
+  .book{position:absolute;left:14px;top:84px;width:min(250px,56vw);transform:rotate(-3deg) scale(.6);transform-origin:top left;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none;background:#fff8ea;color:var(--ink);border-radius:8px 18px 18px 8px;padding:18px 18px 18px 26px;box-shadow:inset 10px 0 0 #8c1d1f,0 18px 40px rgba(0,0,0,.45)}
+  .book.on{opacity:1;transform:rotate(-3deg) scale(1)}
+  .book p{margin:0}
+  .book .t{font:700 15px "Fredoka",sans-serif;color:#8c1d1f}
+  .book .n{font:700 30px "Fredoka",sans-serif;margin:4px 0}
+  .book .l{height:6px;border-radius:3px;background:#e9dcc4;margin:8px 0}
+  .mg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:min(320px,82vw);background:rgba(20,10,8,.85);border-radius:20px;padding:16px;text-align:center}
+  .mg p{margin:0 0 10px;font-weight:800}
+  .mgb{height:18px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+  .mgb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f2b632,#ffe9a8);transition:width .15s}
+  .spark{position:absolute;width:14px;height:14px;pointer-events:none;background:var(--gold);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:fly 1.2s ease-out forwards}
+  @keyframes fly{to{transform:translate(var(--dx),-260px) rotate(200deg);opacity:0}}
+  </style>
+  <div class="bar" id="bar" hidden>
+    <span class="rec" aria-hidden="true"></span>
+    <div><b>Père Noël</b><small>Appel vidéo · Pôle Nord</small></div>
+    <span class="tm" id="tm">00:00</span>
+  </div>
+  <div class="pip" id="pip" hidden><div class="av" id="av">L</div><span id="pipn">Léo</span></div>
+  <div class="book" id="book" aria-hidden="true"><p class="t">Le grand livre des enfants sages</p><p class="n" id="bkn"></p><div class="l"></div><div class="l" style="width:80%"></div><div class="l" style="width:90%"></div><div class="l" style="width:60%"></div></div>
+  <div class="mg" id="mg" hidden><p>Magie pour les rennes</p><div class="mgb"><i id="mgi"></i></div></div>
+  <div class="bot" id="bot" hidden>
+    <div class="subs" aria-live="polite"><p class="who" id="who">Père Noël</p><p class="tx" id="tx"></p></div>
+    <div class="ans" id="ans"></div>
+    <button class="hang" id="hang" type="button" aria-label="Raccrocher"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85a1 1 0 0 1-1.4-.02L.29 13.08a1 1 0 0 1 0-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67a1 1 0 0 1 0 1.41l-2.48 2.47a1 1 0 0 1-1.4.02 11.3 11.3 0 0 0-2.67-1.85 1 1 0 0 1-.56-.9v-3.1A15 15 0 0 0 12 9z"/></svg></button>
+  </div>
+
+  <style>
+  .ring{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:12px;text-align:center;padding:24px}
+  .portrait{width:150px;height:150px;border-radius:50%;overflow:hidden;border:4px solid #fff;background:#6d2c1a;animation:pulse 1.4s ease-out infinite}
+  .portrait svg{width:100%;height:100%}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}100%{box-shadow:0 0 0 34px rgba(255,255,255,0)}}
+  .ring h2{font:700 clamp(30px,6vw,40px)/1.1 "Fredoka",sans-serif;margin:8px 0 0}
+  .ring p{margin:0;color:#f1e4dc}
+  .rbt{display:flex;gap:46px;margin-top:26px}
+  .rbt div{display:grid;justify-items:center;gap:8px;font-weight:800}
+  .rb{width:74px;height:74px;border-radius:50%;border:0;display:grid;place-items:center}
+  .rb.no{background:#e5383b}
+  .rb.yes{background:#2fbf71;animation:shake 1.1s ease-in-out infinite}
+  .rb svg{width:34px;height:34px}
+  @keyframes shake{0%,60%,100%{transform:rotate(0)}10%,30%,50%{transform:rotate(-12deg)}20%,40%{transform:rotate(12deg)}}
+  .rmsg{min-height:1.5em;font-weight:800;color:var(--gold)!important}
+  </style>
+  <div class="ring" id="ring">
+    <div class="portrait"><svg viewBox="110 140 220 230" aria-hidden="true"><use href="#head"/></svg></div>
+    <h2>Le Père Noël</h2>
+    <p>Appel vidéo entrant… depuis le Pôle Nord</p>
+    <p class="rmsg" id="rmsg"></p>
+    <div class="rbt">
+      <div><button class="rb no" id="no" type="button" aria-label="Refuser"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85a1 1 0 0 1-1.4-.02L.29 13.08a1 1 0 0 1 0-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67a1 1 0 0 1 0 1.41l-2.48 2.47a1 1 0 0 1-1.4.02 11.3 11.3 0 0 0-2.67-1.85 1 1 0 0 1-.56-.9v-3.1A15 15 0 0 0 12 9z"/></svg></button>Refuser</div>
+      <div><button class="rb yes" id="yes" type="button" aria-label="Décrocher"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button>Décrocher</div>
+    </div>
+  </div>
+
+  <style>
+  .end{position:absolute;inset:0;background:rgba(18,8,6,.82);display:grid;place-items:center;padding:20px}
+  .ec{background:#fff;color:var(--ink);color-scheme:light;border-radius:24px;padding:clamp(22px,5vw,34px);width:min(460px,100%);text-align:center}
+  .ec .k{margin:0;color:var(--mute);font-weight:800}
+  .ec h2{font:700 30px/1.1 "Fredoka",sans-serif;margin:6px 0 14px}
+  .badge{display:inline-block;border:4px solid var(--ok);color:var(--ok);border-radius:14px;padding:8px 14px;font:700 20px/1.2 "Fredoka",sans-serif;transform:rotate(-3deg);margin:0 0 14px}
+  .badge.or{border-color:#e07b12;color:#e07b12}
+  .badge.rd{border-color:#d0313b;color:#d0313b}
+  .ec .d{font-weight:800;font-size:19px;margin:0 0 18px}
+  .ec .acts{justify-content:center}
+  </style>
+  <div class="end" id="end" hidden>
+    <div class="ec">
+      <p class="k" id="edur">Appel terminé</p>
+      <h2>À bientôt, <span id="en"></span> !</h2>
+      <p class="badge" id="eb"></p>
+      <p class="d" id="ed"></p>
+      <div class="acts"><button class="btn" id="again" type="button">Rappeler le Père Noël</button><button class="btn alt" id="par" type="button">Espace parents</button></div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clip=(s,n)=>String(s||'').replace(/\s+/g,' ').trim().slice(0,n);
+
+const enc=o=>{const b=new TextEncoder().encode(JSON.stringify(o));let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const dec=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))))};
+function readCfg(){
+  const h=location.hash.slice(1);if(!h)return null;
+  try{const o=dec(h);const v=['sage','presque','coquin'].includes(o.v)?o.v:'sage';const p=clip(o.p,20);if(!p)return null;return{p,v,g:clip(o.g,110),b:clip(o.b,110),c:clip(o.c,60)}}catch(e){return null}
+}
+const daysLeft=()=>{const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());let x=new Date(n.getFullYear(),11,25);if(t>x)x=new Date(n.getFullYear()+1,11,25);return Math.round((x-t)/86400000)};
+
+/* ---------- espace parents ---------- */
+const F=$('form');
+function cfgFromForm(){return{p:clip($('pn').value,20),v:(F.querySelector('input[name=vd]:checked')||{}).value||'sage',g:clip($('gd').value,110),b:clip($('bd').value,110),c:clip($('gf').value,60)}}
+const linkFor=c=>location.href.split('#')[0]+'#'+enc(c);
+F.addEventListener('submit',e=>{e.preventDefault();const c=cfgFromForm();if(!c.p){$('pn').focus();return}location.hash=enc(c)});
+$('cp').addEventListener('click',async()=>{
+  const c=cfgFromForm();if(!c.p){$('pn').focus();return}
+  const url=linkFor(c);
+  try{await navigator.clipboard.writeText(url);$('lk').textContent='Lien copié ! Envoyez-le sur la tablette ou le téléphone de l\'enfant : '+url}
+  catch(e){$('lk').textContent='Copiez ce lien et envoyez-le à l\'enfant : '+url}
+});
+
+/* ---------- son ---------- */
+let ac=null;
+function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})}
+function tone(f,d,t0,type,vol){if(!ac)return;try{const t=ac.currentTime+(t0||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.14,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+0.05)}catch(e){}}
+function drum(){if(!ac)return;try{const len=ac.sampleRate*1.6,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++){const env=0.4+0.6*(i/len);d[i]=(Math.random()*2-1)*env*(0.55+0.45*Math.sin(i/ac.sampleRate*2*Math.PI*14))}const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=900;g.gain.value=0.22;s.buffer=b;s.connect(f).connect(g).connect(ac.destination);s.start();tone(196,0.6,1.6,'triangle',0.2)}catch(e){}}
+const fanfare=()=>[523,659,784,1047,1319].forEach((f,k)=>tone(f,0.5,k*0.11));
+let ringT=0;
+function ringtone(){clearInterval(ringT);const beep=()=>{tone(784,0.35,0);tone(988,0.35,0.4)};if(ac)beep();ringT=setInterval(()=>{if(ac)beep()},2200)}
+
+/* ---------- voix ---------- */
+let voice=null;
+function pickVoice(){if(!('speechSynthesis' in window))return;const vs=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));voice=vs.find(v=>/thomas|daniel|nicolas|henri|paul|mathieu|antoine|jacques|male|homme/i.test(v.name))||vs.find(v=>/fr[-_]FR/i.test(v.lang))||vs[0]||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+const CALL=$('call');
+let dead=false;
+function speak(t){
+  return new Promise(res=>{
+    if(dead)return res();
+    let fin=false;CALL.classList.add('talk');
+    const done=()=>{if(fin)return;fin=true;clearTimeout(to);CALL.classList.remove('talk');setTimeout(res,reduce?0:380)};
+    const to=setTimeout(done,2200+t.length*105);
+    if(!('speechSynthesis' in window))return;
+    try{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(voice)u.voice=voice;u.pitch=0.62;u.rate=0.9;u.onend=done;u.onerror=done;speechSynthesis.speak(u)}catch(e){}
+  });
+}
+async function say(t,who){if(dead)throw new Error('hang');$('who').textContent=who||'Père Noël';$('tx').textContent=t;await speak(t);if(dead)throw new Error('hang')}
+
+/* ---------- micro (analyse locale uniquement) ---------- */
+let an=null,buf=null,stream=null;
+async function mic(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!ac)return false;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});const src=ac.createMediaStreamSource(stream);an=ac.createAnalyser();an.fftSize=1024;buf=new Float32Array(an.fftSize);src.connect(an);return true}catch(e){an=null;return false}
+}
+function level(){if(!an)return 0;an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];return Math.sqrt(s/buf.length)}
+const PIP=$('pip');
+(function meter(){if(an&&!PIP.hidden)PIP.style.setProperty('--lv',Math.min(1,level()*8).toFixed(2));requestAnimationFrame(meter)})();
+
+const ANS=$('ans');
+function answer(labels,open){
+  return new Promise((res,rej)=>{
+    if(dead)return rej(new Error('hang'));
+    ANS.innerHTML='';let fin=false,raf=0,tmo=0;
+    const finish=v=>{if(fin)return;fin=true;cancelAnimationFrame(raf);clearTimeout(tmo);ANS.innerHTML='';dead?rej(new Error('hang')):res(v)};
+    if(an){const l=document.createElement('span');l.className='lis';l.innerHTML='<i></i>Le Père Noël t\'écoute…';ANS.appendChild(l)}
+    labels.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='ab';b.textContent=t;b.addEventListener('click',()=>finish(t));ANS.appendChild(b)});
+    $('who').textContent='À toi de répondre !';
+    if(an){
+      let heard=false,lastLoud=0;const t0=performance.now();
+      const loop=t=>{if(fin)return;const lv=level();if(lv>0.05){heard=true;lastLoud=t}if(heard&&t-lastLoud>1300&&t-t0>900)return finish('voix');if(dead)return finish('');raf=requestAnimationFrame(loop)};
+      raf=requestAnimationFrame(loop);
+      tmo=setTimeout(()=>finish('silence'),open?14000:11000);
+    }
+    answer.cancel=()=>finish('');
+  });
+}
+function blow(){
+  return new Promise((res,rej)=>{
+    $('mg').hidden=false;let e=0,fin=false,raf=0;ANS.innerHTML='';
+    const set=v=>{e=Math.min(100,v);$('mgi').style.width=e+'%';if(e>=100&&!fin){fin=true;cancelAnimationFrame(raf);setTimeout(()=>{$('mg').hidden=true;ANS.innerHTML='';dead?rej(new Error('hang')):res()},500);fanfare()}};
+    const spark=()=>{if(reduce)return;const s=document.createElement('span');s.className='spark';s.style.left=(40+Math.random()*20)+'%';s.style.top='48%';s.style.setProperty('--dx',((Math.random()-.5)*240)+'px');CALL.appendChild(s);setTimeout(()=>s.remove(),1300)};
+    const b=document.createElement('button');b.type='button';b.className='ab';b.textContent='Envoyer de la magie';b.addEventListener('click',()=>{set(e+20);spark();spark();tone(1200+e*6,0.15)});ANS.appendChild(b);
+    $('who').textContent=an?'Souffle sur ton écran !':'Appuie pour envoyer de la magie !';
+    if(an){const loop=()=>{if(fin)return;if(dead){fin=true;return rej(new Error('hang'))}const lv=level();if(lv>0.12){set(e+lv*4);if(Math.random()<0.35)spark()}raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
+  });
+}
+
+/* ---------- l'appel ---------- */
+let C=null,t0=0,tmI=0;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function showRing(){
+  CALL.hidden=false;$('setup').hidden=true;CALL.classList.add('ringing');
+  $('ring').hidden=false;$('bar').hidden=true;$('bot').hidden=true;$('pip').hidden=true;$('end').hidden=true;$('rmsg').textContent='';
+  $('av').textContent=C.p.charAt(0).toUpperCase();$('pipn').textContent=C.p;
+  ringtone();
+}
+$('no').addEventListener('click',()=>{audio();$('rmsg').textContent='Ho ho ho ! Le Père Noël insiste…';ringtone()});
+$('yes').addEventListener('click',async()=>{
+  audio();clearInterval(ringT);
+  if('speechSynthesis' in window){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+  dead=false;
+  $('ring').hidden=true;CALL.classList.remove('ringing');$('bar').hidden=false;$('bot').hidden=false;$('pip').hidden=false;
+  $('tx').textContent='Connexion avec le Pôle Nord…';$('who').textContent='Père Noël';ANS.innerHTML='';
+  t0=Date.now();clearInterval(tmI);tmI=setInterval(()=>{$('tm').textContent=fmt(Math.floor((Date.now()-t0)/1000))},500);
+  await mic();
+  try{await script()}catch(e){}
+  if(!dead)end();
+});
+async function script(){
+  const P=C.p,J=daysLeft();
+  await say(`Ho ho ho ! Bonjour ${P} !`);
+  await say(`C'est le Père Noël ! Je t'appelle directement depuis mon atelier, au Pôle Nord.`);
+  await say(`Est-ce que tu m'entends bien ?`);await answer(['Oui !']);
+  await say(`Parfait ! Mes lutins m'ont préparé un rapport sur toi. Je l'ai ici, dans mon grand livre…`);
+  $('bkn').textContent=P;$('book').classList.add('on');
+  if(C.g)await say(`Ils m'ont dit que cette année, ${C.g}. Bravo, ça m'a fait très plaisir !`);
+  else await say(`Ils m'ont dit plein de jolies choses sur toi. Bravo !`);
+  if(C.b){
+    await say(`Par contre… ils ont aussi noté que ${C.b}. Hum hum…`);
+    await say(`Tu crois que tu peux faire un petit effort ?`);await answer(['Oui, promis !']);
+    await say(`Je savais que je pouvais compter sur toi !`);
+  }
+  $('book').classList.remove('on');
+  await say(`Et dis-moi, ${P}, qu'est-ce que tu préfères à Noël ?`);
+  const r=await answer(['J\'ai répondu !'],true);
+  await say(r==='silence'?`Oh, la connexion avec le Pôle Nord est un peu faible, mais je suis sûr que c'est quelque chose de merveilleux !`:`Ho ho ho ! C'est merveilleux, moi aussi j'adore ça !`);
+  await say(`Bon… j'ai pris ma décision. Roulement de tambour !`);drum();
+  await new Promise(r2=>setTimeout(r2,reduce?0:1900));
+  const gift=C.c?`Ton cadeau, ${C.c}, est déjà en préparation à l'atelier !`:`Ton cadeau est déjà en préparation à l'atelier !`;
+  if(C.v==='sage'){fanfare();await say(`${P}, tu es sur la liste des enfants sages ! ${gift}`)}
+  else if(C.v==='presque'){await say(`${P}, tu es presque sur la liste des enfants sages ! Il te reste ${J} jours pour me montrer que tu es sage. Je compte sur toi !`)}
+  else{await say(`Pour l'instant, ${P}, tu n'es pas encore sur la liste des enfants sages… mais rien n'est perdu ! Il te reste ${J} jours pour te rattraper. Je sais que tu peux le faire !`)}
+  await say(`Avant de partir, j'ai besoin de toi. Mes rennes sont un peu fatigués…`);
+  await say(an?`Souffle très fort sur ton écran pour leur envoyer de la magie !`:`Appuie sur le bouton magique pour leur envoyer de la magie !`);
+  await blow();
+  await say(`Merci ${P} ! Grâce à toi, mes rennes sont prêts pour le grand voyage.`);
+  await say(`Sois bien sage, et à très bientôt. Joyeux Noël ! Ho ho ho !`);
+}
+function stopAll(){
+  dead=true;clearInterval(tmI);clearInterval(ringT);
+  if('speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){}
+  if(answer.cancel)answer.cancel();
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;an=null}
+  CALL.classList.remove('talk');$('book').classList.remove('on');$('mg').hidden=true;
+}
+function end(){
+  stopAll();
+  const J=daysLeft(),s=Math.floor((Date.now()-t0)/1000);
+  $('edur').textContent='Appel terminé · '+fmt(s);$('en').textContent=C.p;
+  const eb=$('eb');eb.className='badge'+(C.v==='presque'?' or':C.v==='coquin'?' rd':'');
+  eb.textContent=C.v==='sage'?'Sur la liste des enfants sages':C.v==='presque'?'Presque sur la liste des enfants sages':`Encore ${J} jours pour se rattraper`;
+  $('ed').textContent=J===0?'C\'est Noël aujourd\'hui !':`Plus que ${J} jour${J>1?'s':''} avant Noël !`;
+  $('bot').hidden=true;$('pip').hidden=true;$('end').hidden=false;
+}
+$('hang').addEventListener('click',end);
+$('again').addEventListener('click',()=>{dead=false;showRing()});
+$('par').addEventListener('click',()=>{stopAll();history.replaceState(null,'',location.href.split('#')[0]);route()});
+
+const SC=$('scene');
+function fit(){const a=innerWidth/Math.max(1,innerHeight),w=Math.max(400,640*a);SC.setAttribute('viewBox',`${(200-w/2).toFixed(1)} 0 ${w.toFixed(1)} 640`)}
+window.addEventListener('resize',fit);fit();
+function route(){
+  C=readCfg();
+  if(C){showRing()}
+  else{stopAll();CALL.hidden=true;$('setup').hidden=false}
+}
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
