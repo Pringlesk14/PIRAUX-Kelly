@@ -283,7 +283,14 @@ function ringtone(){clearInterval(ringT);const beep=()=>{tone(784,0.35,0);tone(9
 
 /* ---------- voix ---------- */
 let voice=null;
-function pickVoice(){if(!('speechSynthesis' in window))return;const vs=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));voice=vs.find(v=>/thomas|daniel|nicolas|henri|paul|mathieu|antoine|jacques|male|homme/i.test(v.name))||vs.find(v=>/fr[-_]FR/i.test(v.lang))||vs[0]||null}
+const MALE=/henri|remy|rémy|thomas|paul|claude|jean|daniel|nicolas|mathieu|antoine|jacques|guillaume|gerard|gérard|fabrice|male|homme|frd|frb/i,FEM=/amelie|amélie|audrey|aurelie|aurélie|marie|julie|celine|céline|denise|eloise|éloise|hortense|virginie|vivienne|chantal|female|femme|léa|lea|google français/i;
+function pickVoice(){
+  if(!('speechSynthesis' in window))return;
+  const vs=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));
+  const sc=v=>(MALE.test(v.name)?10:0)-(FEM.test(v.name)?10:0)+(/natural|neural|online|enhanced|premium|améliorée|amelioree/i.test(v.name)?5:0)+(/fr[-_]FR/i.test(v.lang)?1:0);
+  voice=vs.sort((a,b)=>sc(b)-sc(a))[0]||null;
+}
+const natural=()=>voice&&/natural|neural|online|enhanced|premium|améliorée|amelioree/i.test(voice.name);
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 const CALL=$('call');
 let dead=false;
@@ -294,7 +301,7 @@ function speak(t){
     const done=()=>{if(fin)return;fin=true;clearTimeout(to);CALL.classList.remove('talk');setTimeout(res,reduce?0:380)};
     const to=setTimeout(done,2200+t.length*105);
     if(!('speechSynthesis' in window))return;
-    try{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(voice)u.voice=voice;u.pitch=0.62;u.rate=0.9;u.onend=done;u.onerror=done;speechSynthesis.speak(u)}catch(e){}
+    try{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(voice)u.voice=voice;u.pitch=natural()?0.85:(voice&&MALE.test(voice.name)?0.75:0.6);u.rate=0.9;u.onend=done;u.onerror=done;speechSynthesis.speak(u)}catch(e){}
   });
 }
 async function say(t,who){if(dead)throw new Error('hang');$('who').textContent=who||'Père Noël';$('tx').textContent=t;await speak(t);if(dead)throw new Error('hang')}
