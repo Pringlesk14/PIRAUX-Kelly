@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV stage cybersécurité</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<!-- Bien vu : vous lisez le code source, comme un vrai analyste. Mot de passe n°1 : curieuse -->
+<style>
+/* VOICE everyday, joueur mais pro : le CV d'une étudiante cyber qui se pirate
+   IDEA un vrai terminal Linux avec un mini capture-the-flag
+   PICTURE la fenêtre du terminal elle-même, grande et vivante
+   COLOUR fond outremer, terminal encre #0c0f1a, invite vert phosphore, mots de passe jaune chaud
+   TYPE Space Grotesk 700 + JetBrains Mono
+   LAYOUT nom en haut, terminal pleine largeur dessous, boutons de commandes ; téléphone : même ordre empilé */
+:root{color-scheme:dark;--blue:#1f35e0;--deep:#0d1b8f;--win:#0c0f1a;--bar:#161b2e;--t:#e7ecf5;--dim:#8f9ab3;--ok:#7ee2a8;--hl:#ffd166;--err:#ff8a8a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--blue);color:#fff;font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+mark.todo{background:rgba(255,209,102,.16);color:var(--hl);border-bottom:1px dashed var(--hl);padding:0 .2em;border-radius:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1040px;margin:0 auto;padding:28px max(16px,4vw) 20px;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between}
+.top h1{margin:0;font-size:clamp(34px,5vw,48px);line-height:1.05;letter-spacing:-.02em}
+.top p{margin:6px 0 0;font-size:17px;color:#dfe4ff}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:2px solid #fff;background:#fff;color:var(--blue);font-weight:700}
+.btn.ghost{background:transparent;color:#fff}
+.btn:hover{background:#e8ebff}
+.btn.ghost:hover{background:rgba(255,255,255,.12)}
+</style>
+<header class="top">
+  <div>
+    <h1>Kelly Piraux</h1>
+    <p>Étudiante en BTS CIEL option A · Je cherche mon stage en cybersécurité</p>
+  </div>
+  <div class="acts">
+    <button class="btn" id="bQuick" type="button">Version rapide</button>
+    <button class="btn ghost" type="button" data-cmd="contact">Me contacter</button>
+  </div>
+</header>
+
+<style>
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(16px,4vw)}
+.win{background:var(--win);border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.1),10px 10px 0 var(--deep);overflow:hidden;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:var(--t)}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bar);border-bottom:1px solid rgba(255,255,255,.06)}
+.dots{display:flex;gap:6px}
+.dots i{width:11px;height:11px;border-radius:50%;background:#ff6b6b}
+.dots i:nth-child(2){background:var(--hl)}
+.dots i:nth-child(3){background:var(--ok)}
+.path{flex:1;color:var(--dim);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.locks{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:13px;white-space:nowrap}
+.lk{width:16px;height:20px;overflow:visible}
+.lk .sh{fill:none;stroke:#5b6488;stroke-width:2.2;transition:transform .35s}
+.lk .bd{fill:#3a4160;transition:fill .35s}
+.lk.open .sh{transform:translateY(-4px);stroke:var(--hl)}
+.lk.open .bd{fill:var(--hl)}
+.out{height:clamp(340px,56svh,560px);overflow-y:auto;padding:16px 18px 6px;cursor:text}
+.l{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 4px}
+.ps{color:var(--ok)}
+.root .ps{color:var(--hl)}
+.dim{color:var(--dim)}
+.ok{color:var(--ok)}
+.warn{color:var(--hl)}
+.err{color:var(--err)}
+.out b{color:#fff}
+.out a{color:var(--ok)}
+.row{display:grid;grid-template-columns:11em minmax(0,1fr);gap:2px 14px;margin:5px 0}
+.row .k{color:var(--hl)}
+.inl{display:flex;align-items:center;gap:10px;margin:0;padding:8px 18px 16px}
+.inl label{color:var(--ok);white-space:nowrap}
+.root .inl label{color:var(--hl)}
+.inl input{flex:1;background:transparent;border:0;color:#fff;font:inherit;font-size:16px;caret-color:var(--hl);outline:none;min-height:36px}
+@media(max-width:600px){.win{font-size:13px}.row{grid-template-columns:minmax(0,1fr);gap:0}.out{padding:12px}.inl{padding:8px 12px 14px}.path{display:none}}
+</style>
+<main class="wrap">
+  <section class="win" aria-label="Terminal du CV">
+    <div class="bar">
+      <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="path">visiteur@cv: ~/candidature-stage</div>
+      <div class="locks" title="Missions réussies">
+        <svg class="lk" viewBox="0 0 16 20" aria-hidden="true"><path class="sh" d="M4 9V6a4 4 0 0 1 8 0v3"/><rect class="bd" x="1" y="9" width="14" height="10" rx="2"/></svg>
+        <svg class="lk" viewBox="0 0 16 20" aria-hidden="true"><path class="sh" d="M4 9V6a4 4 0 0 1 8 0v3"/><rect class="bd" x="1" y="9" width="14" height="10" rx="2"/></svg>
+        <svg class="lk" viewBox="0 0 16 20" aria-hidden="true"><path class="sh" d="M4 9V6a4 4 0 0 1 8 0v3"/><rect class="bd" x="1" y="9" width="14" height="10" rx="2"/></svg>
+        <span id="cnt">0/3</span>
+      </div>
+    </div>
+    <div class="out" id="out" aria-live="polite"></div>
+    <form class="inl" id="f" autocomplete="off">
+      <label for="cmd" id="ps">visiteur@cv:~$</label>
+      <input id="cmd" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Tapez une commande" placeholder="tapez help">
+    </form>
+  </section>
+</main>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 8px}
+.chip{min-height:44px;padding:0 15px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);color:#fff;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+.chip:hover{background:rgba(255,255,255,.18)}
+.chip.key{background:var(--hl);border-color:var(--hl);color:#1b1b1b;font-weight:700}
+.hint{margin:0 0 32px;font-size:15px;color:#dfe4ff}
+.foot{margin:22px 0 32px;font-size:14px;color:#c9d0ff}
+</style>
+<div class="wrap">
+  <div class="chips" aria-label="Commandes rapides">
+    <button class="chip key" type="button" data-cmd="defi">defi</button>
+    <button class="chip" type="button" data-cmd="help">help</button>
+    <button class="chip" type="button" data-cmd="whoami">whoami</button>
+    <button class="chip" type="button" data-cmd="formation">formation</button>
+    <button class="chip" type="button" data-cmd="indice">indice</button>
+    <button class="chip" type="button" data-cmd="contact">contact</button>
+    <button class="chip" type="button" data-cmd="clear">clear</button>
+  </div>
+  <p class="hint">Trois sections sont verrouillées : réussissez les missions pour les ouvrir. Pressé ? « Version rapide » affiche tout le CV d'un coup.</p>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(5,10,40,.65);display:grid;place-items:center;padding:16px;z-index:9}
+.sheet[hidden]{display:none}
+.card{background:#fff;color:#12152b;width:min(900px,100%);max-height:calc(100% - 16px);overflow:auto;border-radius:16px;padding:clamp(22px,4vw,40px);position:relative}
+.card h2{font-size:clamp(28px,4vw,38px);line-height:1.05;margin:0 0 6px;letter-spacing:-.02em;padding-right:48px}
+.card .sub{color:#4a5070;margin:0 0 8px;font-size:17px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 32px}
+.card h3{font-size:18px;margin:20px 0 8px;color:var(--blue)}
+.card p{margin:0 0 8px}
+.card ul{margin:0;padding-left:1.1em}
+.card li{margin-bottom:8px}
+.card .dim{color:#5a6080}
+.card a{color:var(--blue)}
+.card mark.todo{background:#fff1c7;color:#6b4c00;border-color:#c9a13a}
+.x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#eef0ff;color:#12152b;font-size:24px;line-height:1}
+@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="sheet" id="quick" hidden role="dialog" aria-modal="true" aria-label="Version rapide du CV">
+  <div class="card">
+    <button class="x" id="qx" type="button" aria-label="Fermer">×</button>
+    <div id="qc"></div>
+  </div>
+</div>
+
+<script>
+{
+const T=s=>`<mark class="todo">${s}</mark>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+
+const CV={
+  name:'Kelly Piraux',
+  email:'<a href="mailto:pirauxkellypro8888@gmail.com">pirauxkellypro8888@gmail.com</a>',
+  tel:'07 43 51 10 88',
+  ville:'Poitiers (86)',
+  dates:'du 17 mai au 25 juin 2027'
+};
+const FORMATION=[
+  ['2026 – 2027','<b>BTS CIEL option A</b> · Informatique et réseaux\n<span class="dim">Lycée LP2I, Jaunay-Marigny (86)</span>'],
+  ['2023 – 2025','<b>BTS CIEL option B</b> · Électronique et réseaux\n<span class="dim">Lycée Nelson Mandela, Poitiers (86)</span>'],
+  ['2021 – 2023','<b>Bac pro Systèmes numériques</b>\n<span class="dim">Lycée Louise Michel, Ruffec (16)</span>']
+];
+const SKILLS=[
+  ['Cyber & réseaux','Cybersécurité, réseaux informatiques'],
+  ['Matériel','Dépannage informatique, montage de PC sur mesure, domotique'],
+  ['Programmation','C++ avec Qt Creator, algorithmique'],
+  ['Qualités','Patiente, responsable, autonome, ponctuelle, adaptable'],
+  ['Langues','Français (langue maternelle) · anglais, espagnol et italien (A1)'],
+  ['Permis','Permis B en cours']
+];
+const EXP=[
+  ['21/05 – 21/06/2024','<b>Les Mousquetaires</b> · stagiaire · La Ronce, Anais (16)\n<span class="dim">Dépannage informatique</span>'],
+  ['09/01 – 03/02/2023','<b>El Agave</b> · stagiaire · Chiclana de la Frontera, Espagne\n<span class="dim">Dépannage informatique, domotique</span>'],
+  ['22/11 – 17/12/2021','<b>PC Depann</b> · stagiaire · Salviac (46)\n<span class="dim">Dépannage informatique, montage de PC sur mesure</span>'],
+  ['Juin – août 2026','<b>Les Bistrots Soleil</b> · responsable de restauration · Varreddes (77)\n<span class="dim">Gestion de caisse, accueil client, service en salle</span>']
+];
+const HOBBIES='Voyage, musique, lecture';
+const WANT="Un stage en cybersécurité pour découvrir le métier dans une vraie équipe : sécurité des réseaux, surveillance des systèmes, tests, sensibilisation des utilisateurs.";
+const GIVE="De l'expérience terrain (3 stages en dépannage informatique, dont un en Espagne), le sens des responsabilités (responsable de restauration l'été 2026) et une vraie envie de me spécialiser en cybersécurité.";
+
+const M=[
+  {n:1,title:'Le fichier caché',pass:'curieuse',sec:'competences',label:'compétences',
+   task:'Un fichier secret se cache dans ce dossier. Sous Linux, les fichiers cachés commencent par un point.',
+   hint:'tapez <b>ls -a</b> pour afficher les fichiers cachés, puis <b>cat .secret</b>.'},
+  {n:2,title:'Le coffre en Base64',pass:'motivee',sec:'experience',label:'stages et expériences',
+   task:'Le fichier coffre.txt contient un mot encodé en Base64.',
+   hint:'tapez <b>cat coffre.txt</b>, puis <b>base64 -d bW90aXZlZQ==</b>.'},
+  {n:3,title:'La note de César',pass:'passionnee',sec:'motivation',label:'motivation',
+   task:"Le fichier note.txt est chiffré avec le code de César : chaque lettre est décalée de 3 rangs dans l'alphabet.",
+   hint:'tapez <b>cat note.txt</b>, puis <b>cesar SDVVLRQQHH 3</b>.'}
+];
+
+const rows=a=>a.map(([k,v])=>`<div class="row"><span class="k">${k}</span><span>${v}</span></div>`).join('');
+const SEC={
+  whoami:()=>`<b>${CV.name}</b> · 21 ans · Poitiers\nÉtudiante en BTS CIEL option A (informatique et réseaux) au lycée LP2I.\nDéjà 3 stages en dépannage informatique et domotique, dont un en Espagne.\nJe cherche mon stage en cybersécurité (${CV.dates}).\nCentres d'intérêt : ${HOBBIES.toLowerCase()}.`,
+  formation:()=>rows(FORMATION),
+  competences:()=>rows(SKILLS),
+  experience:()=>rows(EXP),
+  motivation:()=>rows([['Ce que je cherche',WANT],["Ce que j'apporte",GIVE],['Le petit plus',"Vous venez de résoudre des défis pour lire ce CV. Imaginez ce qu'on peut faire ensemble en stage."]]),
+  contact:()=>rows([['E-mail',CV.email],['Téléphone',CV.tel],['Ville',CV.ville]])+'<span class="dim">Tapez <b>rapide</b> pour voir tout le CV d\'un coup.</span>'
+};
+const HELP=[
+  ['whoami','qui je suis'],['formation','mon parcours'],['competences','mes compétences (mission 1)'],
+  ['experience','mes stages et expériences (mission 2)'],['motivation','pourquoi moi (mission 3)'],
+  ['contact','me joindre'],
+  ['defi','les 3 missions à réussir'],['indice','un coup de pouce'],['ls · cat <fichier>','explorer les fichiers'],
+  ['base64 -d · cesar','outils de décodage'],['unlock <mot>','utiliser un mot de passe'],
+  ['rapide','tout le CV, sans défi'],['clear','effacer l\'écran']
+].map(([k,v])=>[esc(k),v]);
+
+const FILES={'formation.txt':'formation','competences.txt':'competences','experience.txt':'experience','motivation.txt':'motivation','contact.txt':'contact'};
+const RAW={
+  'coffre.txt':'Contenu encodé en Base64 :\n<span class="warn">bW90aXZlZQ==</span>\n<span class="dim">La commande base64 -d sait le décoder.</span>',
+  'note.txt':'Chiffre de César, décalage de 3 :\n<span class="warn">SDVVLRQQHH</span>\n<span class="dim">La commande cesar &lt;texte&gt; 3 sait le décoder.</span>',
+  '.secret':'Bien joué, vous avez trouvé le fichier caché.\nMot de passe n°1 : <span class="warn">curieuse</span>\nTapez <b>unlock curieuse</b>'
+};
+
+const O=document.getElementById('out'),I=document.getElementById('cmd'),F=document.getElementById('f'),PSL=document.getElementById('ps');
+const solved=new Set(),hist=[];let hi=0,t0=Date.now();
+const PS=()=>solved.size===3?'root@cv:~#':'visiteur@cv:~$';
+
+function out(h,c){const d=document.createElement('div');d.className='l'+(c?' '+c:'');d.innerHTML=h;O.appendChild(d);O.scrollTop=O.scrollHeight}
+function echo(cmd){out(`<span class="ps">${PS()}</span> ${esc(cmd)}`)}
+const need=s=>M.find(m=>m.sec===s);
+function show(s){const m=need(s);if(m&&!solved.has(m.n))return out(`<span class="err">Accès refusé.</span> La section ${m.label} est verrouillée. Réussissez la mission ${m.n} (tapez <b>defi</b>).`);out(SEC[s]())}
+function paint(){document.querySelectorAll('.lk').forEach((e,i)=>e.classList.toggle('open',solved.has(i+1)));document.getElementById('cnt').textContent=solved.size+'/3';PSL.textContent=PS();document.body.classList.toggle('root',solved.size===3)}
+
+function ls(all){
+  const f=Object.keys(FILES).concat(['coffre.txt','note.txt']);
+  const locked=n=>{const m=need(FILES[n]);return m&&!solved.has(m.n)};
+  const list=(all?['<span class="dim">.</span>','<span class="dim">..</span>','<span class="warn">.secret</span>']:[]).concat(f.map(n=>locked(n)?`<span class="err">${n}</span> <span class="dim">(verrouillé)</span>`:n));
+  out(list.join('   '));
+}
+function cat(f){
+  if(!f)return out('Utilisation : cat &lt;fichier&gt; (tapez ls pour voir les fichiers)','dim');
+  const n=norm(f);
+  if(FILES[n])return show(FILES[n]);
+  if(RAW[n])return out(RAW[n]);
+  out(`cat: ${esc(f)}: fichier introuvable`,'err');
+}
+function b64(a){
+  if(!['-d','--decode'].includes(a[0])||!a[1])return out('Utilisation : base64 -d &lt;texte&gt;','dim');
+  try{out(esc(atob(a[1])))}catch(e){out('Texte Base64 invalide.','err')}
+}
+function cesar(a){
+  if(!a[0])return out('Utilisation : cesar &lt;texte&gt; &lt;décalage&gt;','dim');
+  const k=((parseInt(a[1]||'3',10)||0)%26+26)%26;
+  out(esc(a[0].replace(/[a-z]/gi,c=>{const b=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-b-k+26)%26+b)})));
+}
+function win(){
+  const s=Math.round((Date.now()-t0)/1000);
+  out(`<span class="warn">ACCÈS ROOT OBTENU</span> en ${Math.floor(s/60)} min ${s%60} s.\nCurieuse. Motivée. Passionnée. Ce sont les trois mots de passe… et les trois mots qui me décrivent.\nVous avez les réflexes d'un analyste : on en parle en entretien ? Tapez <b>contact</b>.`);
+}
+function unlock(a){
+  const w=norm(a.join(''));
+  if(!w)return out('Utilisation : unlock &lt;mot de passe&gt;','dim');
+  const m=M.find(x=>x.pass===w);
+  if(!m)return out('Mot de passe incorrect. Besoin d\'aide ? Tapez <b>indice</b>.','err');
+  if(solved.has(m.n))return out(`Mission ${m.n} déjà réussie.`,'dim');
+  solved.add(m.n);paint();
+  out(`<span class="ok">Accès accordé.</span> Mission ${m.n} réussie, section ${m.label} débloquée :`);
+  out(SEC[m.sec]());
+  if(solved.size===3)win();else out(`Missions réussies : ${solved.size}/3. Tapez <b>defi</b> pour la suite.`,'dim');
+}
+function defi(){
+  out(M.map(m=>`<div class="row"><span class="k">${solved.has(m.n)?'<span class="ok">Mission '+m.n+' ✓</span>':'Mission '+m.n}</span><span><b>${m.title}</b> · ouvre : ${m.label}\n<span class="dim">${m.task}</span></span></div>`).join('')+'Mot de passe trouvé ? Tapez <b>unlock &lt;mot&gt;</b>. Bloqué ? Tapez <b>indice</b>.');
+}
+function indice(){
+  const m=M.find(x=>!solved.has(x.n));
+  if(!m)return out('Toutes les missions sont réussies. Bravo !','ok');
+  out(`Indice pour la mission ${m.n} : ${m.hint}`);
+}
+
+const Q=document.getElementById('quick'),QC=document.getElementById('qc');
+const li=a=>'<ul>'+a.map(([k,v])=>`<li><b>${k}</b> : ${v.replace(/\n/g,'<br>')}</li>`).join('')+'</ul>';
+function openQ(){
+  QC.innerHTML=`<h2>${CV.name}</h2><p class="sub">Étudiante en BTS CIEL option A · 21 ans · recherche un stage en cybersécurité (${CV.dates})</p>
+<div class="cols"><div><h3>Contact</h3><p>${CV.email}<br>${CV.tel}<br>${CV.ville}</p><h3>Langues</h3><p>${SKILLS[4][1]}</p><h3>Permis</h3><p>${SKILLS[5][1]}</p><h3>Qualités</h3><p>${SKILLS[3][1]}</p><h3>Centres d'intérêt</h3><p>${HOBBIES}</p></div>
+<div><h3>Formation</h3>${li(FORMATION)}<h3>Compétences</h3>${li(SKILLS.slice(0,3))}<h3>Stages et expérience</h3>${li(EXP)}<h3>Ce que je cherche</h3><p>${WANT}</p><h3>Ce que j'apporte</h3><p>${GIVE}</p></div></div>`;
+  Q.hidden=false;document.getElementById('qx').focus();
+}
+function closeQ(){Q.hidden=true}
+document.getElementById('bQuick').addEventListener('click',openQ);
+document.getElementById('qx').addEventListener('click',closeQ);
+Q.addEventListener('click',e=>{if(e.target===Q)closeQ()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!Q.hidden)closeQ()});
+
+const CMD={
+  help:()=>out(rows(HELP)),aide:'help',
+  whoami:()=>out(SEC.whoami()),
+  formation:()=>out(SEC.formation()),
+  competences:()=>show('competences'),skills:'competences',
+  experience:()=>show('experience'),experiences:'experience',stages:'experience',
+  motivation:()=>show('motivation'),
+  contact:()=>out(SEC.contact()),
+  ls:a=>ls(a.some(x=>x.startsWith('-')&&x.includes('a'))),
+  cat:a=>cat(a[0]),
+  base64:b64,cesar:cesar,unlock:unlock,
+  defi:defi,defis:'defi',missions:'defi',hack:'defi',
+  indice:indice,hint:'indice',
+  rapide:()=>{openQ();out('Version rapide ouverte.','dim')},cv:'rapide',
+  clear:()=>{O.innerHTML=''},cls:'clear',
+  pwd:()=>out('/home/visiteur/candidature-stage'),
+  echo:a=>out(esc(a.join(' '))),
+  history:()=>out(hist.map((h,i)=>`${i+1}  ${esc(h)}`).join('\n')),
+  sudo:()=>out("Bien tenté… mais il faut d'abord réussir les 3 missions pour devenir root.",'warn'),
+  rm:()=>out('Permission refusée. Ce CV est protégé, comme le seront vos serveurs.','err'),
+  exit:()=>out('Pas de sortie ici. Sauf pour un entretien : tapez <b>contact</b>.','dim')
+};
+function run(raw){
+  const cmd=raw.trim();
+  echo(cmd);
+  if(!cmd)return;
+  hist.push(cmd);hi=hist.length;
+  const p=cmd.split(/\s+/),c=norm(p[0]),a=p.slice(1);
+  let f=CMD[c];
+  if(typeof f==='string')f=CMD[f];
+  if(f)f(a);else out(`Commande introuvable : ${esc(p[0])}. Tapez <b>help</b>.`,'err');
+}
+
+F.addEventListener('submit',e=>{e.preventDefault();run(I.value);I.value=''});
+I.addEventListener('keydown',e=>{
+  if(e.key==='ArrowUp'){if(hi>0){hi--;I.value=hist[hi]}e.preventDefault()}
+  else if(e.key==='ArrowDown'){if(hi<hist.length){hi++;I.value=hist[hi]||''}e.preventDefault()}
+});
+document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',()=>{run(b.dataset.cmd);if(b.closest('.top'))O.scrollIntoView({behavior:'smooth',block:'center'})}));
+const fine=window.matchMedia('(pointer:fine)').matches;
+O.addEventListener('click',()=>{if(fine&&!String(window.getSelection()))I.focus({preventScroll:true})});
+
+const boot=[
+  ['dim','Connexion à cv-kelly-piraux…'],
+  ['ok','Connexion établie.'],
+  ['','Bienvenue sur mon CV. Ici, on ne lit pas : on explore.'],
+  ['warn','3 sections sont verrouillées. Pour les ouvrir, réussissez les missions : tapez <b>defi</b>.'],
+  ['dim','Tapez <b>help</b> pour voir les commandes, ou utilisez les boutons sous le terminal.']
+];
+const slow=!window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+boot.forEach(([c,h],i)=>slow?setTimeout(()=>out(h,c),180+i*260):out(h,c));
+paint();
+if(fine)I.focus({preventScroll:true});
+}
+</script>
+</body>
+</html>
