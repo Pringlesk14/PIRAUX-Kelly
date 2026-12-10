@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lettre du Père Noël</title>
+<style>
+  @page { size: A4; margin: 18mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    color: #2a1d12;
+    background: #f4e9d2;
+    padding: 24px 16px;
+  }
+  .feuille {
+    background: #fffaf0;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 48px 52px;
+    border: 2px solid #c9a24a;
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.15);
+    position: relative;
+  }
+  .entete { text-align: center; color: #b0264f; }
+  .entete .etoile { font-size: 2.2rem; }
+  .entete h1 { font-size: 1.6rem; margin: 6px 0 0; letter-spacing: .04em; }
+  .entete p { margin: 4px 0 0; font-style: italic; color: #6b5a44; }
+  hr { border: none; border-top: 1px solid #c9a24a; margin: 22px 0; }
+  .corps p { font-size: 1.08rem; line-height: 1.75; margin: 0 0 16px; }
+  .cadeau { background: #f7f0dc; border-left: 4px solid #0a8f6e; padding: 12px 16px; margin: 20px 0; border-radius: 4px; }
+  .cadeau span { display: block; font-size: .85rem; color: #0a8f6e; text-transform: uppercase; letter-spacing: .08em; }
+  .signature { text-align: right; margin-top: 28px; }
+  .signature .nom { font-family: "Brush Script MT", "Segoe Script", cursive; font-size: 2rem; color: #b0264f; }
+  .pied { text-align: center; color: #8a7a62; font-size: .8rem; margin-top: 28px; font-style: italic; }
+  .sans-cadeau { display: none; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .feuille { box-shadow: none; border: 2px solid #c9a24a; max-width: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="feuille">
+  <div class="entete">
+    <div class="etoile">★</div>
+    <h1>Le Pôle Nord</h1>
+    <p>Bureau du Père Noël · décembre 2026</p>
+  </div>
+
+  <hr>
+
+  <div class="corps">
+    <p id="salut">Cher ami,</p>
+    <p id="message"></p>
+    <div class="cadeau" id="bloc-cadeau">
+      <span>Cadeau noté dans mon carnet</span>
+      <strong id="cadeau"></strong>
+    </div>
+    <p>Je te souhaite de très belles fêtes, et je te dis à bientôt la nuit du 24 décembre.</p>
+  </div>
+
+  <div class="signature">
+    <div class="nom">Le Père Noël</div>
+  </div>
+
+  <div class="pied">Lettre écrite à la main par les lutins du Pôle Nord</div>
+</div>
+
+<script>
+  // Exemple d'adresse : letter/index.html?n=Léo&v=sage&c=un%20train%20en%20bois
+  // n = prénom de l'enfant, v = sage | presque | coquin, c = cadeau (facultatif)
+  const p = new URLSearchParams(location.search);
+  const prenom = p.get("n") || "mon ami";
+  const verdict = p.get("v") || "sage";
+  const cadeau = p.get("c");
+
+  const messages = {
+    sage: "Tu as été très sage cette année, et mes lutins l'ont bien remarqué ! Tu as aidé autour de toi, tu as souri aux autres et tu as bien écouté. Je suis très fier de toi.",
+    presque: "Tu es presque parfait ! Il reste quelques petites choses à améliorer : ranger ta chambre plus souvent et dire merci un peu plus. Tu as encore le temps d'y arriver avant le 24 décembre.",
+    coquin: "Je sais que tu as fait quelques bêtises cette année… Mes lutins m'ont tout raconté ! Mais tu peux encore te rattraper : fais un gros câlin à ta famille et promets d'être plus gentil. Je te fais confiance."
+  };
+
+  document.getElementById("salut").textContent = "Cher " + prenom + ",";
+  document.getElementById("message").textContent = messages[verdict] || messages.sage;
+  if (cadeau) {
+    document.getElementById("cadeau").textContent = cadeau;
+  } else {
+    document.getElementById("bloc-cadeau").classList.add("sans-cadeau");
+  }
+</script>
+</body>
+</html>
