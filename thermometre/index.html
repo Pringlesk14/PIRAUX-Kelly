@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le thermomètre des lutins</title>
+<style>
+  :root { --bg1:#0b1d3a; --bg2:#1a0b2e; --gold:#ffd166; --red:#ef476f; --green:#06d6a0; --text:#f8f4ff; --muted:#9fb3d1; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--text);
+    background: radial-gradient(circle at top, var(--bg1), var(--bg2) 70%); padding: 24px 16px 48px; }
+  header { text-align:center; max-width:640px; margin:0 auto 20px; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin:0 0 8px; color:var(--gold); }
+  .sub { color:var(--muted); margin:0; line-height:1.5; }
+  .wrap { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: 180px 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 640px) { .wrap { grid-template-columns: 1fr; } }
+
+  .thermo { display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .tube { position:relative; width:70px; height:340px; border-radius:40px; background:#1c2842; border:3px solid #3e4a6b; overflow:hidden; }
+  .niveau { position:absolute; bottom:0; left:0; right:0; height:0%; background: linear-gradient(to top, var(--red), var(--gold)); transition: height .6s ease; }
+  .pct { font-size:1.6rem; font-weight:800; color:var(--gold); }
+  .legende { font-size:.9rem; color:var(--muted); text-align:center; }
+
+  .panel { background: rgba(255,255,255,.04); border:1px solid #2b3550; border-radius:16px; padding:18px; }
+  .panel h2 { margin:0 0 8px; font-size:1.15rem; }
+  .famille { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .famille span { background:#2b3550; border-radius:999px; padding:4px 12px; font-size:.9rem; }
+  .actions { list-style:none; padding:0; margin:0; display:grid; gap:8px; }
+  .actions label { display:flex; align-items:center; gap:10px; background:#15203a; border-radius:10px; padding:10px 12px; cursor:pointer; }
+  .actions input { width:18px; height:18px; accent-color: var(--green); }
+  .actions input:checked + span { text-decoration: line-through; color: var(--muted); }
+  .qui { margin-left:auto; font-size:.8rem; color:var(--green); white-space:nowrap; }
+
+  .surprise { margin-top:22px; background:#fff; color:#1a1a2e; border-radius:16px; padding:20px; text-align:center; display:none; }
+  .surprise.show { display:block; }
+  .surprise h2 { color:#b0264f; margin:0 0 8px; }
+  .surprise p { margin:0; line-height:1.6; white-space:pre-line; }
+  .verrou { margin-top:22px; color:var(--muted); font-size:.92rem; text-align:center; }
+  footer { text-align:center; color:var(--muted); font-size:.85rem; margin-top:28px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="titre">Le thermomètre des lutins</h1>
+  <p class="sub">Chaque bonne action coche une case. Quand le thermomètre est plein, la surprise du 24 décembre s'ouvre !</p>
+</header>
+
+<main class="wrap">
+  <aside class="thermo">
+    <div class="pct" id="pct">0 %</div>
+    <div class="tube"><div class="niveau" id="niveau"></div></div>
+    <div class="legende" id="legende">0 action sur 20</div>
+  </aside>
+
+  <section class="panel">
+    <h2>Les bonnes actions de la famille</h2>
+    <div class="famille" id="famille"></div>
+    <ul class="actions" id="liste"></ul>
+  </section>
+</main>
+
+<div class="surprise" id="surprise">
+  <h2>🎄 Le Pôle Nord vous remercie !</h2>
+  <p id="surpriseTexte"></p>
+</div>
+<p class="verrou" id="verrou"></p>
+
+<footer>Coche ce que chacun a fait. Les cases restent sur cet appareil.</footer>
+
+<script>
+  // Lien : thermometre/index.html?f=Léo,Léa,Maman,Papa   (jusqu'à 4 prénoms)
+  // Ajoute &demo pour tester la surprise.
+  const params = new URLSearchParams(location.search);
+  const membres = (params.get("f") || "Léo,Léa,Papa,Maman").split(",").map(s => s.trim()).filter(Boolean).slice(0, 4);
+  const demo = params.has("demo");
+  const CLE = "thermo-" + membres.join("-");
+
+  // Les 20 bonnes actions : modifie-les comme tu veux
+  const ACTIONS = [
+    "Ranger sa chambre", "Dire merci à quelqu'un", "Aider à mettre la table",
+    "Faire un câlin à quelqu'un de la famille", "Aider à la cuisine", "Ranger ses jouets",
+    "Écrire un mot gentil", "Faire une bonne action dehors", "Aider un petit frère ou une petite sœur",
+    "Débarrasser après le repas", "Lire 10 minutes", "Préparer une surprise pour quelqu'un",
+    "Éteindre les lumières en sortant", "Dire un compliment sincère", "Se coucher sans protester",
+    "Aider à faire les courses", "Proposer de jouer avec quelqu'un", "Faire le tri de ses affaires",
+    "Chanter une chanson de Noël", "Prendre soin d'un animal"
+  ];
+  const TARGET = ACTIONS.length;
+
+  // État : { "indice_action": "prénom de celui qui l'a faite" }
+  let etat = {};
+  try { etat = JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (e) { etat = {}; }
+  function sauver() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} }
+
+  // Date actuelle à Paris
+  function dateParis() {
+    const parts = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date());
+    const get = t => Number(parts.find(p => p.type === t).value);
+    return { y: get("year"), m: get("month"), d: get("day") };
+  }
+  function surpriseDebloquee() {
+    if (demo) return true;
+    const { y, m, d } = dateParis();
+    return y === 2026 && m === 12 && d >= 24;
+  }
+
+  document.getElementById("titre").textContent = "Le thermomètre des lutins · " + membres.join(", ");
+  document.getElementById("famille").innerHTML = membres.map(m => "<span>" + m + "</span>").join("");
+
+  // Liste des actions : chaque case peut être cochée par un membre (tap sur le nom pour le choisir)
+  const liste = document.getElementById("liste");
+  ACTIONS.forEach((texte, i) => {
+    const li = document.createElement("li");
+    const label = document.createElement("label");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = Boolean(etat[i]);
+    const span = document.createElement("span");
+    span.textContent = texte;
+    const qui = document.createElement("span");
+    qui.className = "qui";
+    qui.textContent = etat[i] || "";
+    label.append(cb, span, qui);
+    li.appendChild(label);
+    liste.appendChild(li);
+
+    cb.addEventListener("change", () => {
+      if (cb.checked) {
+        // Demande qui l'a faite (le premier prénom par défaut, puis on peut changer)
+        const choix = prompt("Qui a fait cette action ?\n" + membres.map((m, k) => (k + 1) + " = " + m).join("\n"), "1");
+        const k = Number(choix) - 1;
+        const nom = membres[k] || membres[0];
+        etat[i] = nom;
+        qui.textContent = nom;
+      } else {
+        delete etat[i];
+        qui.textContent = "";
+      }
+      sauver();
+      majThermo();
+    });
+  });
+
+  function majThermo() {
+    const n = Object.keys(etat).length;
+    const pct = Math.round((n / TARGET) * 100);
+    document.getElementById("niveau").style.height = pct + "%";
+    document.getElementById("pct").textContent = pct + " %";
+    document.getElementById("legende").textContent = n + " action" + (n > 1 ? "s" : "") + " sur " + TARGET;
+    const plein = n >= TARGET;
+    const ouverte = surpriseDebloquee();
+    const s = document.getElementById("surprise");
+    if (plein && ouverte) {
+      document.getElementById("surpriseTexte").textContent =
+        "Grâce à vos bonnes actions, le Père Noël a reçu un mot de toute la famille.\nVous recevez une activité commune : un film, un jeu de société ou un goûter ensemble. Bravo à tous !";
+      s.classList.add("show");
+      document.getElementById("verrou").textContent = "";
+    } else if (plein && !ouverte) {
+      s.classList.remove("show");
+      document.getElementById("verrou").textContent = "Le thermomètre est plein ! La surprise s'ouvrira le 24 décembre.";
+    } else {
+      s.classList.remove("show");
+      document.getElementById("verrou").textContent = "Il reste " + (TARGET - n) + " action" + (TARGET - n > 1 ? "s" : "") + " pour remplir le thermomètre.";
+    }
+  }
+
+  majThermo();
+</script>
+</body>
+</html>
