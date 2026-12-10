@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le calendrier de l'Avent</title>
+<style>
+  :root {
+    --bg1: #0b1d3a;
+    --bg2: #1a0b2e;
+    --gold: #ffd166;
+    --red: #ef476f;
+    --green: #06d6a0;
+    --text: #f8f4ff;
+    --muted: #9fb3d1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background: radial-gradient(circle at top, var(--bg1), var(--bg2) 70%);
+    padding: 24px 16px 48px;
+  }
+  header { text-align: center; max-width: 640px; margin: 0 auto 24px; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 0 0 8px; color: var(--gold); }
+  .sub { color: var(--muted); margin: 0; line-height: 1.5; }
+  .progress { margin-top: 14px; font-size: 0.95rem; color: var(--green); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 12px;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .door {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border: none;
+    border-radius: 14px;
+    font: inherit;
+    color: var(--text);
+    cursor: pointer;
+    background: linear-gradient(145deg, var(--red), #b0264f);
+    box-shadow: 0 6px 0 #7a1636, 0 10px 18px rgba(0,0,0,.35);
+    transition: transform .15s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .door:nth-child(3n+2) { background: linear-gradient(145deg, var(--green), #0a8f6e); box-shadow: 0 6px 0 #07644e, 0 10px 18px rgba(0,0,0,.35); }
+  .door:nth-child(3n+3) { background: linear-gradient(145deg, #4cc9f0, #3a7bd5); box-shadow: 0 6px 0 #2a57a0, 0 10px 18px rgba(0,0,0,.35); }
+  .door:hover:not(:disabled) { transform: translateY(-3px); }
+  .door:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .door .num { font-size: 1.7rem; font-weight: 800; }
+  .door .tag { font-size: 0.7rem; opacity: .85; }
+  .door.locked { background: #2b3550; box-shadow: 0 6px 0 #1a2033; color: #7d8aa8; cursor: not-allowed; }
+  .door.opened { background: linear-gradient(145deg, #3e4a6b, #2a3350); box-shadow: 0 6px 0 #1a2033; }
+  .door.opened .num::after { content: " ✓"; color: var(--gold); font-size: 1rem; }
+
+  .modal {
+    position: fixed; inset: 0;
+    background: rgba(5,8,20,.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 10;
+  }
+  .modal.show { display: flex; }
+  .card {
+    background: #ffffff;
+    color: #1a1a2e;
+    border-radius: 18px;
+    max-width: 440px;
+    width: 100%;
+    padding: 28px 24px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,.45);
+    animation: pop .35s ease;
+  }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .card .day { font-size: 0.9rem; font-weight: 700; color: var(--red); letter-spacing: .08em; text-transform: uppercase; }
+  .card h2 { margin: 6px 0 12px; font-size: 1.4rem; }
+  .card p { line-height: 1.6; margin: 0 0 18px; font-size: 1.05rem; white-space: pre-line; }
+  .card button {
+    background: var(--red); color: #fff; border: none; border-radius: 999px;
+    padding: 10px 22px; font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .card .icon { font-size: 2.6rem; margin-bottom: 6px; }
+
+  footer { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 28px; }
+  @media (prefers-reduced-motion: reduce) { .card { animation: none; } .door { transition: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="titre">Le calendrier de l'Avent</h1>
+  <p class="sub" id="intro">Une porte s'ouvre chaque jour, en décembre. Clique sur la porte du jour pour découvrir ta surprise.</p>
+  <p class="progress" id="progress"></p>
+</header>
+
+<main class="grid" id="grid" aria-label="Portes du calendrier"></main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitre">
+  <div class="card">
+    <div class="icon" id="mIcon"></div>
+    <div class="day" id="mDay"></div>
+    <h2 id="mTitre"></h2>
+    <p id="mTexte"></p>
+    <button id="mFermer">Fermer</button>
+  </div>
+</div>
+
+<footer>Chaque jour s'ouvre à minuit (heure de Paris).</footer>
+
+<script>
+  // Surprises : une par jour (remplace-les par les tiennes)
+  const SURPRISES = [
+    { icon: "🎁", titre: "Premier cadeau", texte: "Bienvenue dans l'Avent !\nPrépare un chocolat chaud ce soir." },
+    { icon: "🧦", titre: "Chaussette magique", texte: "Trouve un endroit calme et ferme les yeux 1 minute.\nQuelle couleur tu vois ?" },
+    { icon: "❄️", titre: "Énigme du lutin", texte: "Je suis blanc, je tombe du ciel, et je fond dans la main.\nQui suis-je ? (la réponse : la neige)" },
+    { icon: "🎶", titre: "Chanson du jour", texte: "Chante ta comptine de Noël préférée pendant le dîner." },
+    { icon: "🍪", titre: "Biscuits", texte: "Dis merci à quelqu'un qui t'a aidé cette semaine." },
+    { icon: "🦌", titre: "Le renne fatigué", texte: "Mission : range une étagère pour aider le renne à se reposer." },
+    { icon: "⭐", titre: "Étoile filante", texte: "Ce soir, regarde le ciel et fais un vœu.\nNe le dis à personne !" },
+    { icon: "🎄", titre: "Sapin", texte: "Décore une branche de sapin avec ce que tu trouves chez toi." },
+    { icon: "🕯️", titre: "Bougie", texte: "Allume une bougie et raconte une belle chose de ta journée." },
+    { icon: "🧩", titre: "Puzzle", texte: "Quel est le contraire de Noël ? (la réponse : le Nouvel An, mais ça ne compte pas !)" },
+    { icon: "🎅", titre: "Lettre au Père Noël", texte: "Écris une lettre au Père Noël en une phrase.\nGarde-la précieusement." },
+    { icon: "📖", titre: "Histoire", texte: "Lis une page d'un livre de Noël, à voix haute." },
+    { icon: "🥕", titre: "Carotte", texte: "Prépare une assiette pour le renne : une carotte et un biscuit." },
+    { icon: "🛷", titre: "Traîneau", texte: "Fais 10 minutes de sport en musique pour être prêt pour la nuit." },
+    { icon: "🤝", titre: "Mission gentille", texte: "Fais un compliment sincère à quelqu'un de ta famille." },
+    { icon: "🔔", titre: "Clochette", texte: "Ton défi : chanter une chanson avec la voix la plus drôle que tu peux." },
+    { icon: "🧤", titre: "Gants", texte: "Aide à faire les courses ou à ranger la cuisine." },
+    { icon: "🎁", titre: "Paquet mystère", texte: "Choisis un petit cadeau à faire à quelqu'un, même simple." },
+    { icon: "🌟", titre: "Bilan", texte: "Dis-toi trois choses que tu as réussies cette année." },
+    { icon: "🍊", titre: "Mandarine", texte: "Épluche une mandarine en une seule spirale sans la casser !" },
+    { icon: "🎭", titre: "Show", texte: "Fais un petit spectacle de 30 secondes pour ta famille." },
+    { icon: "💌", titre: "Mot doux", texte: "Écris un petit mot gentil et glisse-le dans une poche." },
+    { icon: "🌙", titre: "Veille de Noël", texte: "Prépare tes chaussons et ta plus belle histoire pour demain soir." },
+    { icon: "🎉", titre: "Joyeux Noël !", texte: "Ta surprise finale : un bisou du Père Noël, et une lettre spéciale à découvrir avec tes parents." }
+  ];
+
+  // Lecture du prénom dans l'adresse, ex : ?n=Léo
+  const params = new URLSearchParams(location.search);
+  const prenom = params.get("n") || "toi";
+  const demo = params.has("demo"); // ?demo : débloque toutes les portes pour tester
+
+  document.getElementById("titre").textContent = "Le calendrier de l'Avent de " + prenom;
+
+  // Date actuelle à Paris
+  function dateParis() {
+    const parts = new Intl.DateTimeFormat("fr-FR", {
+      timeZone: "Europe/Paris", year: "numeric", month: "numeric", day: "numeric"
+    }).formatToParts(new Date());
+    const get = t => Number(parts.find(p => p.type === t).value);
+    return { y: get("year"), m: get("month"), d: get("day") };
+  }
+
+  // Le calendrier est en décembre 2026
+  function jourDebloque(jour) {
+    if (demo) return true;
+    const { y, m, d } = dateParis();
+    if (y < 2026 || (y === 2026 && m < 12)) return false;
+    if (y > 2026 || m > 12) return true;
+    return d >= jour;
+  }
+
+  const ouverts = new Set(JSON.parse(localStorage.getItem("avent-" + prenom) || "[]"));
+  function sauver() {
+    try { localStorage.setItem("avent-" + prenom, JSON.stringify([...ouverts])); } catch (e) {}
+  }
+
+  const grid = document.getElementById("grid");
+  const modal = document.getElementById("modal");
+
+  function majProgression() {
+    const n = ouverts.size;
+    document.getElementById("progress").textContent = n + " / 24 portes ouvertes";
+  }
+
+  function afficher(jour) {
+    const s = SURPRISES[jour - 1];
+    document.getElementById("mIcon").textContent = s.icon;
+    document.getElementById("mDay").textContent = "Jour " + jour;
+    document.getElementById("mTitre").textContent = s.titre;
+    document.getElementById("mTexte").textContent = s.texte;
+    modal.classList.add("show");
+    document.getElementById("mFermer").focus();
+  }
+
+  for (let jour = 1; jour <= 24; jour++) {
+    const b = document.createElement("button");
+    b.className = "door";
+    const ouvert = ouverts.has(jour);
+    const dispo = jourDebloque(jour);
+    if (!dispo) b.classList.add("locked");
+    if (ouvert) b.classList.add("opened");
+    b.disabled = !dispo;
+    b.setAttribute("aria-label", "Porte " + jour + (dispo ? "" : ", pas encore ouverte"));
+    b.innerHTML = '<span class="num">' + jour + '</span><span class="tag">' +
+      (dispo ? (ouvert ? "ouverte" : "à ouvrir") : "bientôt") + '</span>';
+    b.addEventListener("click", () => {
+      ouverts.add(jour);
+      sauver();
+      b.classList.add("opened");
+      b.querySelector(".tag").textContent = "ouverte";
+      majProgression();
+      afficher(jour);
+    });
+    grid.appendChild(b);
+  }
+
+  majProgression();
+
+  document.getElementById("mFermer").addEventListener("click", () => modal.classList.remove("show"));
+  modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("show"); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") modal.classList.remove("show"); });
+</script>
+</body>
+</html>
