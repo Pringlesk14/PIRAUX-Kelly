@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le grand quiz famille</title>
+<meta name="claude:search" content="Jeu télévisé à jouer en famille sur la télé, de 2 à 8 joueurs, avec des questions adaptées à l'âge de chacun. On fait tourner une roue qui choisit parmi huit épreuves : quiz, vrai ou faux, image mystère, mémoire, comptage, mime, petit bac et qui suis-je. Scores, chrono, joker, voix qui lit les questions et podium final. Décor de soirée en velours bordeaux, ivoire et laiton, avec une grande roue et des médaillons à initiales. Quiz, jeu de société, soirée jeux.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Jost:wght@500;600&display=swap">
+<style>
+/* Soirée : velours bordeaux, ivoire et laiton. Gloock pour les titres, Jost pour le reste. */
+:root{--velvet:#4a0c1d;--dark:#210409;--ruby:#8c1a38;--brass:#e6bf85;--ivory:#f8eedd;--ink:#2a060e;--line:#e6bf8566}
+html{font-size:clamp(16px,calc(1vw + .9vh),44px);height:100%}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100%;color-scheme:dark;color:var(--ivory);font:500 1rem/1.4 Jost,"Century Gothic",sans-serif;overflow-x:clip;display:flex;flex-direction:column;
+background:radial-gradient(ellipse 80% 75% at 50% 42%,#6b132b99,transparent 70%),linear-gradient(#21040900 55%,#210409),repeating-linear-gradient(90deg,#0000 0 2.2rem,#0004 4.6rem,#0000 5.4rem,#ffffff0a 6.4rem,#0000 7.4rem),var(--velvet);background-attachment:fixed}
+h1,h2,.big{font-family:Gloock,"Bodoni 72",Didot,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:.25rem;min-height:44px;padding:.5rem 1.1rem;background:#210409b3;touch-action:manipulation}
+button:hover{border-color:var(--brass)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:.16rem solid var(--ivory);outline-offset:.2rem}
+.go{background:linear-gradient(#f3d5a4,#d9a964);border-color:#f8e3bf;color:var(--ink);font-weight:600;font-size:1.25rem;padding:.75rem 2.2rem;box-shadow:0 .5rem 1.4rem #0006}
+.go:active{transform:translateY(.1rem)}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;align-items:center}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:.5rem;padding:.7rem max(16px,2vw)}
+header p{flex:1;text-wrap:balance;font-size:max(14px,.9rem);color:var(--brass)}
+header button{padding:.3rem .8rem;font-size:max(14px,.75rem);background:none}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;padding:.4rem max(16px,3vw) 1rem;text-align:center;width:100%}
+</style>
+<header><p id="info"></p><button id="voice"></button><button id="snd"></button><button id="full">Plein écran</button></header>
+<style>
+.sign h1{font-size:clamp(2.3rem,3.7rem,11vw)}
+.sign{padding-bottom:.7rem;border-bottom:1px solid var(--brass)}
+.ps{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2rem 0;width:100%;max-width:66rem}
+.pc{position:relative;flex:1 1 11rem;max-width:16rem;padding:.3rem 1.1rem .6rem;display:grid;gap:.5rem;border-left:1px solid var(--line)}
+.pc:last-child{border-right:1px solid var(--line)}
+.pc svg{width:5rem;margin:auto;display:block}
+.pc input,.pc select{width:100%;min-height:44px;font-size:max(16px,1rem);border:0;border-radius:0;background:none;padding:.2rem;text-align:center;text-align-last:center}
+.pc input{font:400 1.45rem Gloock,Georgia,serif;border-bottom:1px solid var(--brass)}
+.pc option{background:var(--dark);color:var(--ivory)}
+.pc .x{position:absolute;right:.1rem;top:0;width:44px;padding:0;font-size:1.2rem;background:none;border:0;opacity:.7}
+.seg{gap:0}.seg button{border-radius:0;margin-left:-1px}
+.seg button[aria-pressed=true]{background:var(--ivory);color:var(--ink)}
+details{max-width:44rem;font-size:max(15px,.85rem)}summary{min-height:44px;padding:.6rem;cursor:pointer;color:var(--brass)}
+@media(max-width:560px){.pc{flex:1 1 44%;padding-inline:.6rem}}
+.wheel{position:relative;width:min(27rem,86vw,68vh);min-width:15rem;margin-top:.8rem}
+.wheel svg{display:block;width:100%;border-radius:50%;box-shadow:0 1.2rem 3rem #000a}
+#disc{transform-origin:100px 100px;transition:transform 4.2s cubic-bezier(.12,.75,.15,1)}
+.wheel::before{content:"";position:absolute;z-index:1;left:50%;top:-.7rem;transform:translateX(-50%);border:.7rem solid transparent;border-top:2.3rem solid var(--ivory);border-bottom:0;filter:drop-shadow(0 .2rem .2rem #0009)}
+.duo{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1rem 5rem}
+.who{display:grid;justify-items:center;gap:.9rem;max-width:26rem}.who svg{width:8rem}
+.who h2,.turn{font-size:2.7rem}
+@media(max-width:700px){.who svg{width:5rem}.who h2,.turn{font-size:2rem}}
+.tag{border:1px solid var(--brass);color:var(--brass);padding:.25rem 1rem}
+.bar{width:min(52rem,100%);height:.3rem;background:#0006}
+.bar i{display:block;height:100%;width:100%;background:var(--brass);transform-origin:left}
+.bar.hot i{background:#ff6a6a}
+.q{font-size:2.3rem;max-width:54rem}
+.ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;width:min(52rem,100%)}
+.ans button{display:flex;align-items:center;gap:1rem;text-align:left;font-size:1.35rem;min-height:4.2rem;line-height:1.15;overflow-wrap:anywhere;padding-inline:1.2rem}
+.ans b{flex:none;width:1.5rem;font:400 1.5rem Gloock,Georgia,serif;color:var(--brass)}
+.ans .e{font-size:2.6rem;line-height:1.1}
+.ans .ok{background:var(--ivory);color:var(--ink);border-color:#fff}.ans .ok b{color:var(--ruby)}
+.ans .ko{background:var(--ruby);text-decoration:line-through}.ans .off{opacity:.3}
+@media(max-width:560px){.q{font-size:1.6rem}.ans button{font-size:1.05rem;padding:.5rem .7rem;gap:.6rem}}
+canvas#pix{width:min(17rem,24vh,70vw);min-width:9rem;border:.5rem solid var(--ivory);background:var(--ivory);box-shadow:0 1rem 2.4rem #0008}
+.field{position:relative;width:min(44rem,100%);height:min(20rem,46vh);min-height:13rem;background:var(--ivory);border:.4rem solid var(--ivory);outline:1px solid var(--brass);outline-offset:.4rem;overflow:hidden}
+.field span{position:absolute;font:2.6rem/1 "Segoe UI Symbol","DejaVu Sans",serif;color:var(--ink);animation:bob 1.3s ease-in-out infinite alternate}
+.field .r{color:#c01f3f}
+@keyframes bob{to{transform:translate(.4rem,-.5rem) rotate(8deg)}}
+.mem{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;max-width:30rem}
+.mem span{font-size:2.9rem;line-height:5.6rem;width:4.4rem;height:5.8rem;background:var(--ivory);border-radius:.4rem;box-shadow:0 .5rem 1.2rem #0007}
+@media(max-width:560px){.mem span{line-height:4.4rem;height:4.6rem;width:3.9rem;font-size:2.4rem}}
+.card{background:var(--ivory);color:var(--ink);border-radius:.4rem;padding:1.4rem 2.4rem;box-shadow:0 1.2rem 3rem #0009;max-width:48rem}
+.card .big{font-size:3rem;overflow-wrap:anywhere}
+.clues{list-style:none;margin:0;padding:0;font-size:1.5rem;width:min(44rem,100%);border-top:1px solid var(--line)}
+.clues li{padding:.7rem 1rem;border-bottom:1px solid var(--line)}.clues .no{opacity:.4}
+.res{display:grid;justify-items:center;gap:.6rem}.res svg{width:4.6rem}#nb .go{padding-inline:1.4rem}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:.4rem;width:min(44rem,100%)}
+.pod div{flex:1;text-align:center}.pod svg{width:min(6.5rem,80%);margin-bottom:.5rem}
+.pod section{color:var(--ink);background:var(--ivory);padding:.7rem .2rem;overflow-wrap:anywhere}
+.pod .big{font-size:2.6rem}
+.cf{position:fixed;z-index:-1;top:-5vh;width:.35rem;height:.9rem;pointer-events:none;animation:fall 6s linear infinite}
+@keyframes fall{to{transform:translateY(112vh) rotate(540deg)}}
+</style>
+<main id="m"></main>
+<style>
+footer{display:flex;justify-content:center;padding:0 max(12px,2vw) .9rem;flex-wrap:wrap}
+footer button{display:flex;align-items:center;gap:.6rem;padding:.4rem 1.2rem .4rem .7rem;margin:0 0 -1px -1px;border-radius:0;font-size:max(14px,.9rem);line-height:1.2;text-align:left}
+footer svg{width:2.5rem}footer .big{display:block;font-size:1.45rem}
+footer .on{background:var(--ivory);color:var(--ink)}
+@media(max-width:560px){footer svg{display:none}footer button{padding:.3rem .8rem}}
+dialog{border:1px solid var(--brass);border-radius:.4rem;background:var(--dark);color:var(--ivory);width:min(30rem,92vw);padding:1.4rem}
+dialog::backdrop{background:#120206cc}
+dialog .l{display:flex;align-items:center;gap:.5rem;margin:.6rem 0}dialog .l span{flex:1;overflow-wrap:anywhere}
+</style>
+<footer id="f"></footer>
+<dialog id="d"></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),m=$('m'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const rnd=n=>Math.floor(Math.random()*n),mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ---------- Questions : la bonne réponse est toujours la première ---------- */
+const QUIZ=[[ // 4-7 ans
+['Quel animal fait « meuh » ?','La vache','Le chat','Le canard','Le cochon'],
+['Quelle couleur obtient-on en mélangeant du bleu et du jaune ?','Vert','Rouge','Orange','Rose'],
+['Combien de pattes a une araignée ?','8','4','6','2'],
+['Que fabriquent les abeilles ?','Du miel','Du lait','Du chocolat','Du beurre'],
+['Combien y a-t-il de jours dans une semaine ?','7','5','10','3'],
+['Comment s\'appelle le bébé du chien ?','Le chiot','Le chaton','Le poussin','Le veau'],
+['En quelle saison fait-on des bonshommes de neige ?','En hiver','En été','Au printemps','En automne'],
+['Quel animal a une trompe ?','L\'éléphant','Le lion','La souris','Le cheval'],
+['Combien font 2 + 3 ?','5','4','6','3'],
+['Quel animal a un très long cou ?','La girafe','Le lapin','L\'ours','La tortue'],
+['Avec quoi est-ce qu\'on voit ?','Les yeux','Les oreilles','Le nez','Les pieds'],
+['Quel jour vient juste après lundi ?','Mardi','Jeudi','Dimanche','Samedi'],
+['Rouge et blanc mélangés, ça donne…','Rose','Vert','Bleu','Marron'],
+['Quel fruit est jaune et s\'épluche ?','La banane','La cerise','La fraise','La prune'],
+['Combien de roues a un vélo ?','2','4','3','6'],
+['Que met-on sur sa tête quand il fait froid ?','Un bonnet','Une chaussette','Un gant','Une écharpe'],
+['Qui porte sa maison sur son dos ?','L\'escargot','Le chien','Le mouton','La poule'],
+['Que voit-on dans le ciel après la pluie, quand le soleil revient ?','Un arc-en-ciel','Un sapin','Un train','Un château'],
+['Combien de doigts as-tu sur une main ?','5','4','10','3'],
+['Quel animal pond des œufs ?','La poule','Le chat','La vache','Le cheval']],
+[ // 8-12 ans
+['Quelle est la capitale de l\'Espagne ?','Madrid','Barcelone','Lisbonne','Rome'],
+['Quelle planète est surnommée la planète rouge ?','Mars','Vénus','Saturne','Neptune'],
+['Combien font 7 × 8 ?','56','54','63','48'],
+['Quel est le plus grand océan du monde ?','Pacifique','Atlantique','Indien','Arctique'],
+['Combien de côtés a un hexagone ?','6','5','8','7'],
+['Quel est le plus gros animal du monde ?','La baleine bleue','L\'éléphant','Le requin blanc','La girafe'],
+['Combien de joueurs une équipe de foot a-t-elle sur le terrain ?','11','9','10','15'],
+['Quel roi était surnommé le Roi-Soleil ?','Louis XIV','Henri IV','François Ier','Louis XVI'],
+['À quelle température l\'eau gèle-t-elle ?','0 °C','10 °C','100 °C','−50 °C'],
+['Sur quel continent se trouve l\'Égypte ?','Afrique','Asie','Europe','Océanie'],
+['Combien de minutes y a-t-il dans 2 heures ?','120','60','100','200'],
+['Quelle est l\'étoile la plus proche de la Terre ?','Le Soleil','L\'étoile Polaire','Sirius','La Lune'],
+['Comment s\'appelle le bébé de la grenouille ?','Le têtard','L\'alevin','La chenille','Le caneton'],
+['Combien de lettres compte notre alphabet ?','26','24','28','30'],
+['Dans quel pays peut-on voir le Colisée ?','Italie','Grèce','Espagne','Turquie'],
+['Quel instrument a des touches noires et blanches ?','Le piano','La flûte','Le violon','La trompette'],
+['Que devient une chenille ?','Un papillon','Une abeille','Un ver','Une fourmi'],
+['Quel organe pompe le sang dans le corps ?','Le cœur','Le foie','L\'estomac','Le poumon'],
+['Combien y a-t-il de zéros dans un million ?','6','5','7','9'],
+['Quel pays a la forme d\'une botte ?','Italie','Portugal','Norvège','France']],
+[ // 13-17 ans
+['Quel est le symbole chimique de l\'or ?','Au','Or','Ag','Go'],
+['En quelle année le mur de Berlin est-il tombé ?','1989','1979','1991','1968'],
+['Quelle est la capitale de l\'Australie ?','Canberra','Sydney','Melbourne','Perth'],
+['Qui a écrit « Les Misérables » ?','Victor Hugo','Émile Zola','Molière','Jules Verne'],
+['Quelle est la racine carrée de 144 ?','12','14','11','16'],
+['Quel est le plus petit pays du monde ?','Le Vatican','Monaco','Malte','Le Luxembourg'],
+['Quelle langue parle-t-on au Brésil ?','Le portugais','L\'espagnol','Le brésilien','L\'italien'],
+['Dans un jeu vidéo, que mesurent les FPS ?','Les images par seconde','La vitesse du wifi','Le volume du son','Le nombre de joueurs'],
+['En quelle année a-t-on marché sur la Lune pour la première fois ?','1969','1959','1975','1981'],
+['Quelle est la plus grande planète du système solaire ?','Jupiter','Saturne','La Terre','Uranus'],
+['Qui a peint « Guernica » ?','Picasso','Dalí','Van Gogh','Matisse'],
+['Quel monstre de Minecraft explose près de toi ?','Le Creeper','Le Zombie','L\'Enderman','Le Squelette'],
+['Combien de cases y a-t-il sur un échiquier ?','64','100','81','48'],
+['Quel organe produit l\'insuline ?','Le pancréas','Le foie','Le rein','La rate'],
+['Quelle est la capitale du Canada ?','Ottawa','Toronto','Montréal','Vancouver'],
+['À quoi sert le HTML ?','À créer des pages web','À retoucher des photos','À monter des vidéos','À nettoyer un PC'],
+['Quelle est la monnaie du Japon ?','Le yen','Le yuan','Le won','Le dollar'],
+['Quel gaz les plantes absorbent-elles pour la photosynthèse ?','Le dioxyde de carbone','L\'hélium','L\'hydrogène','Le méthane'],
+['Que veut dire « GG » à la fin d\'une partie ?','Good game','Go go','Grand gagnant','Get good'],
+['Combien de degrés font les angles d\'un triangle au total ?','180','90','360','270']],
+[ // 18 ans et +
+['En quelle année les pièces et billets en euros sont-ils arrivés ?','2002','1999','2000','2005'],
+['Quelle est la distance exacte d\'un marathon ?','42,195 km','40 km','45,5 km','38,195 km'],
+['Qui a peint la série des « Nymphéas » ?','Claude Monet','Renoir','Cézanne','Manet'],
+['Quelle est la capitale de la Nouvelle-Zélande ?','Wellington','Auckland','Christchurch','Hobart'],
+['Quelle chanteuse était surnommée « la Môme » ?','Édith Piaf','Barbara','Dalida','Mireille Mathieu'],
+['En quelle année a eu lieu la bataille de Marignan ?','1515','1415','1615','1789'],
+['Dans quel film voit-on Jacquouille la Fripouille ?','Les Visiteurs','Les Bronzés','La Chèvre','Le Dîner de cons'],
+['Quel est le plus long fleuve de France ?','La Loire','La Seine','Le Rhône','La Garonne'],
+['Qui a écrit « Le Petit Prince » ?','Saint-Exupéry','Marcel Pagnol','Albert Camus','Jacques Prévert'],
+['En quelle année les Françaises ont-elles obtenu le droit de vote ?','1944','1918','1936','1958'],
+['Quelle est la capitale de la Turquie ?','Ankara','Istanbul','Izmir','Antalya'],
+['Qui chantait « Allumer le feu » ?','Johnny Hallyday','Florent Pagny','Eddy Mitchell','Patrick Bruel'],
+['Quel département porte le numéro 86 ?','La Vienne','Les Vosges','La Vendée','L\'Yonne'],
+['Quelle épice est la plus chère du monde ?','Le safran','La cannelle','Le curcuma','Le poivre'],
+['Quel est l\'ingrédient de base du houmous ?','Le pois chiche','La lentille','L\'aubergine','La fève'],
+['Quel métal est liquide à température ambiante ?','Le mercure','Le plomb','L\'étain','Le zinc'],
+['Combien de touches a un piano classique ?','88','76','92','100'],
+['Que composait-on sur le Minitel avant le nom du service ?','36 15','36 30','08 36','12 12'],
+['Quel compositeur devenu sourd a écrit la 9e symphonie avec l\'« Ode à la joie » ?','Beethoven','Mozart','Bach','Chopin'],
+['Combien y a-t-il d\'États aux États-Unis ?','50','48','52','51']]];
+const VF=[[
+['Les poissons vivent dans l\'eau.',1],['Le lion fait « cocorico ».',0,'C\'est le coq !'],['Le citron est sucré comme un bonbon.',0,'Il est très acide.'],['Une voiture a quatre roues.',1],['Les vaches savent voler.',0],['La nuit, on peut voir la Lune.',1],['La glace fond au soleil.',1],['Les carottes poussent dans la terre.',1],['Un chat a six pattes.',0,'Il en a quatre.'],['Les oiseaux ont des plumes.',1],['La fraise est bleue.',0],['Le Père Noël a des rennes.',1]],
+[['Les chauves-souris sont des mammifères.',1],['On voit la Grande Muraille de Chine à l\'œil nu depuis la Lune.',0,'Elle est bien trop étroite.'],['En botanique, la tomate est un fruit.',1],['Vénus est plus chaude que Mercure.',1,'Son atmosphère garde la chaleur.'],['Napoléon est né en Corse.',1,'À Ajaccio, en 1769.'],['Une pieuvre a trois cœurs.',1],['Le son voyage plus vite que la lumière.',0,'C\'est pour ça qu\'on voit l\'éclair avant le tonnerre.'],['Les autruches cachent leur tête dans le sable quand elles ont peur.',0,'C\'est une légende.'],['Le panda géant est un ours.',1],['Le koala est un ours.',0,'C\'est un marsupial.'],['Les requins sont des mammifères.',0,'Ce sont des poissons.'],['Un éclair est plus chaud que la surface du Soleil.',1],['Les flamants roses naissent roses.',0,'Ils naissent gris.'],['Au sommet de l\'Everest, l\'eau bout à 100 °C.',0,'Plutôt autour de 70 °C.'],['La Joconde est exposée au musée du Louvre.',1],['Un serpent a des paupières.',0,'Il dort les yeux ouverts.']]];
+const QUI=[
+['Une girafe','Je vis en Afrique.','Je mange des feuilles tout en haut des arbres.','J\'ai un très long cou.'],
+['Un pingouin ou un manchot','Je suis un oiseau.','Je nage très bien.','On dirait que je porte un costume noir et blanc.'],
+['Le dentifrice','On m\'utilise tous les jours.','Je sors d\'un tube.','Je travaille avec une brosse.'],
+['Une horloge','J\'ai des aiguilles mais je ne pique pas.','Je fais tic-tac.','Je te dis l\'heure.'],
+['Un parapluie','Je suis souvent oublié quelque part.','Je m\'ouvre et je me ferme.','Je sors quand il pleut.'],
+['Un œuf','On me casse avant de m\'utiliser.','J\'ai du blanc et du jaune.','C\'est la poule qui me pond.'],
+['La Tour Eiffel','Je suis très grande.','Je suis en fer.','J\'habite à Paris.'],
+['Une télécommande','On me cherche souvent dans le canapé.','J\'ai plein de boutons.','Je change les chaînes.'],
+['Un cactus','Je n\'ai presque jamais soif.','J\'aime le désert.','Attention, je pique !'],
+['Un livre','J\'ai un dos mais pas de ventre.','J\'ai des feuilles mais je ne suis pas un arbre.','On me lit.'],
+['Une bougie','Plus je vis, plus je rapetisse.','Je n\'aime pas le vent.','On me souffle aux anniversaires.'],
+['Une pizza','Je suis née en Italie.','On me coupe en parts.','Je suis ronde, avec du fromage.'],
+['Un miroir','Je répète tout ce que tu fais.','Je suis souvent dans la salle de bains.','Tu te vois en moi.'],
+['Un kangourou','J\'habite en Australie.','Je saute très loin.','Je porte mon bébé dans ma poche.'],
+['L\'ombre','Je te suis partout.','Je disparais dans le noir.','J\'ai ta forme, mais je suis toute noire.'],
+['Un aspirateur','Je fais beaucoup de bruit.','Les chats me détestent.','J\'avale la poussière.']];
+const MIME=[['Un lapin','Un robot','Une grenouille','Un avion','Se brosser les dents','Un singe','Dormir','Un éléphant','Manger une glace','Conduire une voiture','Un canard','Prendre une douche','Un dinosaure','Un serpent'],
+['Une star qui prend un selfie','Passer l\'aspirateur','Un plongeur sous l\'eau','Manger des spaghettis','Un gardien de but','Un vampire','Marcher sur la Lune','Un chef cuisinier','Une moufle coincée','Monter un meuble en kit','Un chat qui a peur de l\'eau','Rater son bus','Un DJ','Une girafe qui boit','Ouvrir un cadeau raté','Un réveil difficile','Un surfeur','Faire des crêpes']];
+const BAC=[['animaux','A C L P S M'],['choses qui se mangent','B C F P S T'],['prénoms','A C E L M S'],['choses dans la maison','B C F L P T'],['vêtements ou accessoires','B C G P S M'],['métiers','B C F P M D'],['villes ou pays','A B C M P S'],['choses qu\'on emporte en vacances','B C L M P S'],['choses qui font du bruit','A C M P R T'],['excuses pour ne pas ranger','F J L M P T'],['cadeaux','B C J L M P'],['choses dans un sac à main','B C L M P T']];
+const PIC=[['🦁','Un lion'],['🌹','Une rose'],['🍓','Une fraise'],['🚀','Une fusée'],['🐙','Une pieuvre'],['🍕','Une pizza'],['🦋','Un papillon'],['🎸','Une guitare'],['🚲','Un vélo'],['🐧','Un manchot'],['🌵','Un cactus'],['📷','Un appareil photo'],['🎻','Un violon'],['⚓','Une ancre'],['🎲','Un dé'],['🐢','Une tortue'],['🍉','Une pastèque'],['🚂','Un train'],['👑','Une couronne'],['🥐','Un croissant'],['🌻','Un tournesol'],['💎','Un diamant'],['🦀','Un crabe'],['🎺','Une trompette']];
+const EMO=PIC.map(p=>p[0]).concat(['🎩','🔑','⏰','🧭','🎭','☕','🍋','🐘','🎯','🌙','🔔','🎬']);
+const IV=['#f8eedd','#2a060e'],RU=['#8c1a38','#f8eedd'],DK=['#210409','#e6bf85'];
+const KIND=[['quiz','Quiz',...IV],['vf','Vrai ou faux',...RU],['pic','Image mystère',...DK],['mem','Mémoire',...RU],['mime','Mime',...IV],['cpt','Compte vite',...RU],['bac','Petit bac',...DK],['qui','Qui suis-je ?',...RU]];
+const RULE={quiz:'Quatre réponses, une seule est bonne.',vf:'Vrai… ou pas ?',pic:'L\'image devient nette peu à peu. Plus tu réponds vite, plus tu marques.',mem:'Regarde bien : une image va disparaître.',mime:'Fais deviner le mot sans parler !',cpt:'Compte avant que tout disparaisse.',bac:'Trouve trois mots avec la bonne lettre.',qui:'Tout le monde joue : le premier qui crie la réponse gagne.'};
+const AGES=['4 à 7 ans','8 à 12 ans','13 à 17 ans','18 ans et +'],SEC=[35,28,22,20];
+/* ---------- Médaillons à initiale ---------- */
+const COL=['#b3273f','#1f5f7a','#c98a2b','#5b3a78','#2f6b57','#b4552d','#3d4f8f','#8a6a52'];
+const mon=(i,mood)=>{const n=(S.ps[i]?S.ps[i].n:'').trim(),c=[...n][0]||'?',num=/^Joueur (\d)/.exec(n);
+return `<svg viewBox="0 0 100 100" aria-hidden="true"${mood<0?' opacity=".55"':''}><circle cx="50" cy="50" r="48" fill="${COL[i%8]}" stroke="#e6bf85" stroke-width="${mood>0?4:2}"/><circle cx="50" cy="50" r="41" fill="none" stroke="#f8eedd" stroke-opacity=".45"/><text x="50" y="67" text-anchor="middle" font-size="48" fill="#f8eedd" font-family="Gloock,Georgia,serif">${esc(num?num[1]:c.toUpperCase())}</text></svg>`};
+/* ---------- État ---------- */
+let S={ps:[{n:'Mamie',a:3},{n:'Papa',a:3},{n:'Léa',a:2},{n:'Tom',a:1}],rounds:3,timer:true,voice:true,snd:true,t:-1,bag:[],used:{}},tm=[],lock=false,keep=0;
+const KEY='quizfamille1',save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=d=>{if(d&&Array.isArray(d.ps)&&d.ps.length>1)S={...S,...d}};
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const clear=()=>{tm.forEach(x=>{clearTimeout(x);clearInterval(x)});tm=[];lock=false;try{speechSynthesis.cancel()}catch(e){}};
+const later=(f,ms)=>tm.push(setTimeout(f,ms));
+const total=()=>S.ps.length*S.rounds,cur=()=>S.t%S.ps.length,P=()=>S.ps[cur()],mult=()=>S.t>=total()-S.ps.length?2:1;
+const draw=(key,list)=>{let u=S.used[key]||[];if(u.length>=list.length)u=[];const free=list.map((_,i)=>i).filter(i=>!u.includes(i)),i=free[rnd(free.length)];S.used[key]=[...u,i];save();return list[i]};
+/* ---------- Sons et voix ---------- */
+let ac;const tone=(f,t=0,d=.15,type='triangle',v=.16)=>{if(!S.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}catch(e){}};
+const good=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.1,.3)),bad=()=>[220,165].forEach((f,i)=>tone(f,i*.2,.35,'sawtooth',.08)),win=()=>[523,523,523,698,880,784,880,1047].forEach((f,i)=>tone(f,i*.16,.35));
+const say=t=>{if(!S.voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';speechSynthesis.speak(u)}catch(e){}};
+/* ---------- Affichage commun ---------- */
+const show=h=>{m.innerHTML=h;const b=m.querySelector('[data-f]');if(b)b.focus({preventScroll:true});scrollTo(0,0)};
+const on=(sel,f)=>m.querySelectorAll(sel).forEach((b,i)=>b.onclick=()=>f(b,i));
+const bars=()=>{$('snd').textContent=S.snd?'Son : oui':'Son : non';$('voice').textContent=S.voice?'Voix : oui':'Voix : non';
+const play=S.t>=0&&S.t<total();$('info').textContent=play?`Tour ${Math.floor(S.t/S.ps.length)+1} sur ${S.rounds}${mult()>1?' : points doublés !':''}`:'';
+$('f').innerHTML=play?S.ps.map((p,i)=>`<button class="${i==cur()?'on':''}" aria-label="${esc(p.n)}, ${p.s} points, corriger les scores">${mon(i)}<span>${esc(p.n)}<span class="big">${p.s}</span></span></button>`).join(''):'';
+$('f').querySelectorAll('button').forEach(b=>b.onclick=fix)};
+const fix=()=>{const d=$('d');d.innerHTML='<h2>Corriger les scores</h2>'+S.ps.map((p,i)=>`<div class="l"><span>${esc(p.n)} : ${p.s}</span><button data-i="${i}" data-v="-50" aria-label="Moins 50">−50</button><button data-i="${i}" data-v="50" aria-label="Plus 50">+50</button></div>`).join('')+'<div class="row"><button id="quit">Arrêter la partie</button><button class="go" id="shut">Fermer</button></div>';
+d.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const p=S.ps[b.dataset.i];p.s=Math.max(0,p.s+ +b.dataset.v);save();bars();fix()});$('shut').onclick=()=>d.close();$('quit').onclick=()=>{d.close();setup()};if(!d.open)d.showModal()};
+/* ---------- Accueil ---------- */
+const setup=()=>{clear();const going=S.t>=0&&S.t<total(),keepT=S.t;S.t=-1;bars();S.t=keepT;
+const seg=(id,arr,v)=>`<div class="row seg" id="${id}">${arr.map(([k,l])=>`<button data-v="${k}" aria-pressed="${k==v}">${l}</button>`).join('')}</div>`;
+show(`<div class="sign"><h1>Le grand quiz famille</h1></div><p>Écris les prénoms et choisis les âges : les questions s'adaptent à chacun.</p>
+<div class="ps">${S.ps.map((p,i)=>`<div class="pc">${mon(i)}${S.ps.length>2?`<button class="x" data-i="${i}" aria-label="Retirer ${esc(p.n)}">×</button>`:''}<input id="n${i}" maxlength="12" autocomplete="off" aria-label="Prénom du joueur ${i+1}" value="${esc(p.n)}"><select id="a${i}" aria-label="Âge">${AGES.map((a,k)=>`<option value="${k}"${k==p.a?' selected':''}>${a}</option>`).join('')}</select></div>`).join('')}</div>
+<div class="row">${S.ps.length<8?'<button id="add">Ajouter un joueur</button>':''}${seg('rd',[[2,'Courte'],[3,'Normale'],[5,'Longue']],S.rounds)}${seg('tmr',[[1,'Avec chrono'],[0,'Sans chrono']],+S.timer)}</div>
+<div class="row">${going?'<button class="go" id="res">Reprendre la partie</button>':''}<button class="go" id="start" data-f>${going?'Nouvelle partie':'Lancer le jeu'}</button></div>
+<details><summary>Comment le mettre sur la télé ?</summary><p>Ordinateur : branche-le avec un câble HDMI, puis appuie sur « Plein écran ». Téléphone : utilise la recopie d'écran (AirPlay sur iPhone, Smart View ou Caster sur Android) et tourne-le à l'horizontale. Une personne touche les réponses pour tout le monde. Au clavier : flèches, Entrée, ou les touches A, B, C, D.</p></details>`);
+S.ps.forEach((p,i)=>{$('n'+i).oninput=e=>{p.n=e.target.value;save();const o=e.target.closest('.pc').querySelector('svg');o.outerHTML=mon(i)};$('a'+i).onchange=e=>{p.a=+e.target.value;save()}});
+const reset=()=>{S.t=-1;save();setup()};
+on('.x',b=>{S.ps.splice(b.dataset.i,1);reset()});if($('add'))$('add').onclick=()=>{S.ps.push({n:'Joueur '+(S.ps.length+1),a:3});reset()};
+on('#rd button',b=>{S.rounds=+b.dataset.v;reset()});on('#tmr button',b=>{S.timer=!!+b.dataset.v;save();setup()});
+if($('res'))$('res').onclick=turn;
+$('start').onclick=()=>{S.ps.forEach((p,i)=>{p.n=p.n.trim()||'Joueur '+(i+1);p.s=0;p.j=1});S.t=0;S.bag=[];save();good();turn()}};
+/* ---------- Roue ---------- */
+const turn=()=>{clear();if(S.t>=total())return end();bars();const p=P(),pt=(a,r)=>[100+r*Math.cos(a),100+r*Math.sin(a)],R=Math.PI/180;
+show(`<div class="duo"><div class="wheel"><svg viewBox="0 0 200 200" role="img" aria-label="Roue des épreuves"><defs><linearGradient id="br" x2="1" y2="1"><stop stop-color="#fbe6c2"/><stop offset=".45" stop-color="#b98242"/><stop offset=".6" stop-color="#f3d5a4"/><stop offset="1" stop-color="#8f5f2a"/></linearGradient></defs><circle cx="100" cy="100" r="100" fill="url(#br)"/><circle cx="100" cy="100" r="92" fill="#210409"/><g id="disc">${KIND.map((k,i)=>{const c=i*45-90,[x,y]=pt((c-22.5)*R,90),[u,v]=pt((c+22.5)*R,90),[g,h]=pt((c+22.5)*R,96);return `<path d="M100 100L${x} ${y}A90 90 0 0 1 ${u} ${v}Z" fill="${k[2]}" stroke="#e6bf85" stroke-width=".7"/><circle cx="${g}" cy="${h}" r="1.8" fill="#fff6e4"/><text transform="rotate(${c} 100 100)" x="184" y="103.4" text-anchor="end" font-size="8.7" font-weight="600" fill="${k[3]}">${k[1]}</text>`}).join('')}</g><circle cx="100" cy="100" r="19" fill="url(#br)"/><circle cx="100" cy="100" r="14" fill="#4a0c1d"/><circle cx="100" cy="100" r="5" fill="url(#br)"/></svg></div>
+<div class="who">${mon(cur())}<h2>À toi, ${esc(p.n)} !</h2>${mult()>1?'<p class="tag">Dernier tour : points doublés</p>':''}<button class="go" id="spin" data-f>Tourner la roue</button></div></div>`);
+say('À toi, '+p.n+' !');
+$('spin').onclick=()=>{$('spin').disabled=true;$('spin').textContent='Ça tourne…';if(!S.bag.length)S.bag=mix(KIND.map((_,i)=>i));const k=S.bag.pop();save();
+$('disc').style.transform=`rotate(${1800-k*45+rnd(30)-15}deg)`;for(let i=0;i<26;i++)tone(700,3.9*Math.pow(i/26,1.8),.04,'square',.05);
+later(()=>{good();const [id,l]=KIND[k];show(`<h2 class="turn">${l}</h2><div class="res">${mon(cur(),1)}</div><p class="q">${RULE[id]}</p><button class="go" id="ok" data-f>C'est parti</button>`);say(l+'. '+RULE[id]);$('ok').onclick=()=>{clear();GAME[id]()}},4400)}};
+/* ---------- Chrono ---------- */
+const bar=()=>S.timer?'<div class="bar" id="bar"><i></i></div>':'';
+const clock=(sec,done,tick)=>{const t0=Date.now();let last=99;const iv=setInterval(()=>{const l=Math.max(0,1-(Date.now()-t0)/sec/1000),b=$('bar');if(tick)tick(1-l);if(!S.timer){if(l<=0)clearInterval(iv);return}
+if(b){b.firstChild.style.transform=`scaleX(${l})`;b.className='bar'+(l<.3?' hot':'')}const s=Math.ceil(l*sec);if(s<last&&s<=5&&s>0)tone(880,0,.06,'square',.06);last=s;if(l<=0){clearInterval(iv);done()}},100);tm.push(iv);return()=>Math.max(0,1-(Date.now()-t0)/sec/1000)};
+/* ---------- Fin d'épreuve ---------- */
+const give=(i,n)=>{n*=mult();S.ps[i].s+=n;return n};
+const finish=(okay,title,txt,keepBoard)=>{clear();okay!==false?good():bad();S.t++;save();const i=(S.t-1)%S.ps.length,who=typeof okay=='number'?okay:i;
+S.t--;bars();S.t++;const last=S.t>=total();
+const h=`<div class="res">${mon(who,okay===false?-1:1)}<h2 class="turn">${title}</h2>${txt?`<p style="font-size:1.25rem">${txt}</p>`:''}<button class="go" id="next">${last?'Voir le podium':'Joueur suivant'}</button></div>`;
+if(keepBoard){const d=document.createElement('div');d.innerHTML=h;m.append(d);d.scrollIntoView({block:'nearest'})}else show(h);$('next').onclick=turn;$('next').focus({preventScroll:true})};
+const choice=(q,opts,o={})=>{const right=opts[0],list=o.fixed||mix(opts),p=P();
+show(`${bar()}<h2 class="q">${q}</h2>${o.media||''}<div class="ans">${list.map((x,i)=>`<button><b>${'ABCD'[i]}</b><span class="${o.emo?'e':''}">${x}</span></button>`).join('')}</div>${list.length>2&&p.j?'<button id="jok">Joker 50/50 (un seul par partie)</button>':''}`);
+say(q.replace(/<[^>]+>/g,'')+(p.a==0&&!o.emo?'. '+list.join(', '):''));
+const left=clock(SEC[p.a],()=>answer(-1),o.tick),bs=[...m.querySelectorAll('.ans button')];
+const answer=n=>{if(lock)return;const l=left(),yes=list[n]===right;clear();lock=true;if(o.end)o.end();if($('jok'))$('jok').remove();bs.forEach((b,i)=>{b.onclick=null;b.classList.add(list[i]===right?'ok':i==n?'ko':'off')});
+const pts=yes?give(cur(),100+(S.timer||o.tick?Math.round(l*5)*10:0)):0;later(()=>finish(yes,yes?`Bravo ${esc(p.n)}, +${pts} !`:n<0?'Temps écoulé !':'Raté !',(yes?'':'La bonne réponse : '+right+'. ')+(o.note||''),true),500)};
+bs.forEach((b,i)=>b.onclick=()=>answer(i));
+if($('jok'))$('jok').onclick=()=>{p.j=0;save();tone(990,0,.3);$('jok').remove();mix(bs.map((_,i)=>i).filter(i=>list[i]!==right)).slice(0,2).forEach(i=>{bs[i].disabled=true;bs[i].classList.add('off')})}};
+const people=(ex)=>`<div class="row" id="ppl">${S.ps.map((p,i)=>i===ex?'':`<button data-i="${i}">${esc(p.n)}</button>`).join('')}<button data-i="-1">Personne</button></div>`;
+/* ---------- Les huit épreuves ---------- */
+const GAME={
+quiz(){const a=P().a,q=draw('q'+a,QUIZ[a]);choice(q[0],q.slice(1))},
+vf(){const a=P().a?1:0,q=draw('v'+a,VF[a]);choice(q[0],q[1]?['Vrai','Faux']:['Faux','Vrai'],{fixed:['Vrai','Faux'],note:q[2]||''})},
+pic(){const q=draw('pic',PIC),off=document.createElement('canvas');off.width=off.height=320;const g=off.getContext('2d');g.fillStyle='#f8eedd';g.fillRect(0,0,320,320);g.font='240px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#2a060e';g.fillText(q[0],160,172);
+const small=document.createElement('canvas');let was=0;const paint=n=>{const c=$('pix');if(!c||n==was)return;was=n;small.width=small.height=n;const s=small.getContext('2d');s.drawImage(off,0,0,n,n);const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(small,0,0,320,320)};
+choice('Qu\'est-ce que c\'est ?',[q[1],...mix(PIC.filter(p=>p!==q)).slice(0,3).map(p=>p[1])],{media:'<canvas id="pix" width="320" height="320"></canvas>',tick:t=>paint(Math.round(4+Math.pow(t,1.6)*44)),end:()=>{paint(320);$("pix").style.width="min(11rem,24vh)";$("pix").style.minWidth="7rem"}});paint(4)},
+mem(){const n=[4,6,8,9][P().a],e=mix(EMO).slice(0,n+3),seen=e.slice(0,n),gone=seen[rnd(n)];
+show(`<h2 class="q">Regarde bien ces ${n} images !</h2><div class="bar" id="bar"><i></i></div><div class="mem">${seen.map(x=>`<span>${x}</span>`).join('')}</div>`);say('Regarde bien !');
+const b=$('bar').firstChild,t0=Date.now(),d=5000+n*250;tm.push(setInterval(()=>b.style.transform=`scaleX(${Math.max(0,1-(Date.now()-t0)/d)})`,100));
+later(()=>{clear();choice('Quelle image a disparu ?',[gone,...e.slice(n)],{emo:1,media:`<div class="mem">${mix(seen.filter(x=>x!==gone)).map(x=>`<span>${x}</span>`).join('')}</div>`})},d)},
+cpt(){const a=P().a,n=[3,6,8,9][a]+rnd([4,5,6,7][a]),other=[0,3,6,8][a],[A,B]=mix(mix([['♠','piques'],['♣','trèfles']]).slice(0,1).concat(mix([['♥','cœurs'],['♦','carreaux']]).slice(0,1))),cells=mix([...Array(28).keys()]);
+show(`<h2 class="q">Combien de ${A[1]} ${A[0]}\uFE0E ?</h2><div class="field">${cells.slice(0,n+other).map((c,i)=>`<span class="${/[♥♦]/.test((i<n?A:B)[0])?'r':''}" style="left:${(c%7)*13.6+2+rnd(3)}%;top:${Math.floor(c/7)*23+6+rnd(5)}%;animation-delay:-${rnd(20)/10}s">${(i<n?A:B)[0]}\uFE0E</span>`).join('')}</div>`);say('Compte les '+A[1]);
+later(()=>{clear();const s=new Set([n]);while(s.size<4)s.add(Math.max(1,n-3+rnd(7)));choice(`Combien y avait-il de ${A[1]} ${A[0]}\uFE0E ?`,[...s].map(String))},[7000,6500,6000,5500][a])},
+mime(){const a=P().a?1:0,w=draw('m'+a,MIME[a]),p=P(),me=cur();
+show(`<h2 class="q">Tout le monde ferme les yeux, sauf ${esc(p.n)} !</h2><div class="res">${mon(me)}</div>${p.a==0?'<p>Un grand peut lui souffler le mot à l\'oreille.</p>':''}<button class="go" id="see" data-f>Voir le mot secret</button>`);say('Tout le monde ferme les yeux, sauf '+p.n);
+$('see').onclick=()=>{clear();show(`<div class="card"><p>Mot secret</p><p class="big">${w}</p></div><p>Il disparaît dans 5 secondes…</p>`);later(()=>{clear();show(`${bar()}<h2 class="q">Ouvrez les yeux ! Que mime ${esc(p.n)} ?</h2><div class="res">${mon(me,1)}</div><p>Qui a trouvé ?</p>${people(me)}`);say('Ouvrez les yeux !');
+const done=g=>{if(g<0)return finish(false,'Personne n\'a trouvé !','C\'était : '+w);const x=give(me,100),y=give(g,50);finish(g,`${esc(S.ps[g].n)} a trouvé !`,`C'était : ${w}. ${esc(p.n)} +${x}, ${esc(S.ps[g].n)} +${y}`)};
+clock(60,()=>done(-1));on('#ppl button',b=>done(+b.dataset.i))},5000)}},
+bac(){const c=draw('bac',BAC),L=c[1].split(' ')[rnd(6)],p=P();const word=/^[aeiouhéœ]/i.test(c[0])?'d\'':'de ';
+show(`${bar()}<div class="card"><p style="font-size:1.4rem">${p.a==0?'Trouve 3 noms '+word+c[0]:'Trouve 3 '+c[0]+' avec la lettre'}</p><p class="big" style="font-size:6.5rem;line-height:1">${p.a==0?'1, 2, 3':L}</p></div><p>${p.a==0?'Pas besoin de lettre pour les petits !':'Dis tes réponses à voix haute, la famille juge.'}</p><p>Combien de bonnes réponses ?</p><div class="row" id="nb">${[0,1,2,3].map(n=>`<button class="go" data-i="${n}">${n}</button>`).join('')}</div>`);
+say(p.a==0?'Trouve trois '+c[0]:`Trouve trois ${c[0]} avec la lettre ${L}`);
+clock(p.a<2?45:30,()=>{bad();const b=$('bar');if(b)b.outerHTML='<p class="tag">Temps écoulé ! Comptez les réponses</p>'});
+on('#nb button',b=>{const n=+b.dataset.i;if(!n)return finish(false,'Aïe, zéro !','');finish(true,`${esc(p.n)} marque +${give(cur(),n*50)} !`,n==3?'Un sans-faute !':'')})},
+qui(){const q=draw('qui',QUI);show(`${bar()}<h2 class="q">Qui suis-je ?</h2><ol class="clues">${[1,2,3].map(i=>`<li class="${i>1?'no':''}">${i>1?'…':q[i]}</li>`).join('')}</ol><button id="rev">Voir la réponse</button><p>Qui a trouvé en premier ?</p>${people()}`);say(q[1]);
+const li=m.querySelectorAll('.clues li'),open=i=>{li[i-1].textContent=q[i];li[i-1].className='';tone(660,0,.2);say(q[i])};later(()=>open(2),9000);later(()=>open(3),18000);
+const stop=()=>{clear();const r=$('rev');if(r)r.outerHTML=`<p class="tag" style="font-size:1.6rem">${q[0]}</p>`;if($('bar'))$('bar').remove()};
+$('rev').onclick=stop;clock(40,()=>{bad();stop()});
+on('#ppl button',b=>{const i=+b.dataset.i;i<0?finish(false,'Personne !','C\'était : '+q[0]):finish(i,`${esc(S.ps[i].n)} marque +${give(i,100)} !`,'C\'était : '+q[0])})}
+};
+/* ---------- Podium ---------- */
+const end=()=>{clear();bars();win();const r=S.ps.map((p,i)=>({...p,i})).sort((a,b)=>b.s-a.s);r.forEach(p=>p.r=1+r.filter(x=>x.s>p.s).length);const w=r.filter(p=>p.r==1),names=w.map(p=>esc(p.n)).join(' et '),hh=['','9rem','6.5rem','4.6rem'];
+show(`<h2 class="turn">${w.length>1?'Égalité ! '+names+' gagnent':names+' remporte la partie !'}</h2><div class="pod">${[r[1],r[0],r[2]].filter(Boolean).map(p=>`<div>${mon(p.i,1)}<section style="min-height:${hh[p.r]};${p.r==1?'background:linear-gradient(#f3d5a4,#d9a964)':''}"><span class="big">${p.r}</span><br>${esc(p.n)}<br>${p.s} pts</section></div>`).join('')}</div>${r.length>3?`<p>${r.slice(3).map(p=>`${p.r}e ${esc(p.n)} (${p.s})`).join(', ')}</p>`:''}<div class="row"><button class="go" id="again" data-f>Rejouer</button><button id="home">Changer les joueurs</button></div>${matchMedia('(prefers-reduced-motion:reduce)').matches?'':[...Array(40)].map((_,i)=>`<i class="cf" style="left:${rnd(98)}%;background:${['#e6bf85','#f8eedd','#b98242'][i%3]};animation-delay:${-rnd(60)/10}s"></i>`).join('')}`);
+say('Bravo '+w.map(p=>p.n).join(' et ')+' !');
+$('again').onclick=()=>{S.ps.forEach(p=>{p.s=0;p.j=1});S.t=0;S.bag=[];save();turn()};$('home').onclick=()=>{S.t=-1;save();setup()}};
+/* ---------- Réglages, clavier et télécommande ---------- */
+$('snd').onclick=()=>{S.snd=!S.snd;save();lab();tone(660)};$('voice').onclick=()=>{S.voice=!S.voice;save();if(!S.voice)try{speechSynthesis.cancel()}catch(e){}lab()};
+const lab=()=>{$('snd').textContent=S.snd?'Son : oui':'Son : non';$('voice').textContent=S.voice?'Voix : oui':'Voix : non'};
+const root=document.documentElement;if(!root.requestFullscreen)$('full').hidden=true;
+$('full').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():root.requestFullscreen()).catch(()=>{$('full').hidden=true})}catch(e){$('full').hidden=true}};
+addEventListener('keydown',e=>{const el=document.activeElement,typing=/INPUT|SELECT/.test(el.tagName);
+if(!typing&&/^[1-4a-d]$/i.test(e.key)){const b=m.querySelectorAll('.ans button')['1234'.includes(e.key)?e.key-1:'abcd'.indexOf(e.key.toLowerCase())];if(b&&!b.disabled)b.click();return}
+const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||el.tagName=='SELECT'||(typing&&d[0]))return;
+const all=[...($('d').open?$('d'):document).querySelectorAll('button,input,select,summary')].filter(b=>b!==el&&!b.disabled&&b.offsetParent),r=el.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2;let best,bs=1e9;
+if(el===document.body)best=all.find(b=>m.contains(b));else for(const b of all){const q=b.getBoundingClientRect(),x=q.x+q.width/2-cx,y=q.y+q.height/2-cy,f=x*d[0]+y*d[1],s=Math.abs(x*d[1])+Math.abs(y*d[0]);if(f>4&&f+s*2.5<bs){bs=f+s*2.5;best=b}}
+if(best){e.preventDefault();best.focus()}});
+/* ---------- Démarrage ---------- */
+const boot=d=>{load(d);S.t>=0&&S.t<total()&&d&&d.ps?turn():setup()},hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>S);
+if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+}
+</script>
+</body>
+</html>
