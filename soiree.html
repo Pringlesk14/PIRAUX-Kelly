@@ -31,7 +31,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 header{display:flex;align-items:center;gap:.5rem;padding:.7rem max(16px,2vw)}
 header p{flex:1;text-wrap:balance;font-size:max(14px,.9rem);color:var(--brass)}
 header button{padding:.3rem .8rem;font-size:max(14px,.75rem);background:none}
-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;padding:.4rem max(16px,3vw) 1rem;text-align:center;width:100%}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:.2rem max(16px,3vw) 1rem;text-align:center;width:100%}
 </style>
 <header><p id="info"></p><button id="voice"></button><button id="snd"></button><button id="full">Plein écran</button></header>
 <style>
@@ -60,6 +60,7 @@ details{max-width:44rem;font-size:max(15px,.85rem)}summary{min-height:44px;paddi
 .tag{border:1px solid var(--brass);color:var(--brass);padding:.25rem 1rem}
 .bar{width:min(52rem,100%);height:.3rem;background:#0006}
 .bar i{display:block;height:100%;width:100%;background:var(--brass);transform-origin:left}
+.tb{display:flex;align-items:center;gap:1rem;width:min(52rem,100%)}.tb .bar{flex:1}.tb b{font-size:2.4rem;line-height:1;min-width:3.2rem;color:var(--brass)}
 .bar.hot i{background:#ff6a6a}
 .q{font-size:2.3rem;max-width:54rem}
 .ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;width:min(52rem,100%)}
@@ -69,7 +70,7 @@ details{max-width:44rem;font-size:max(15px,.85rem)}summary{min-height:44px;paddi
 .ans .ok{background:var(--ivory);color:var(--ink);border-color:#fff}.ans .ok b{color:var(--ruby)}
 .ans .ko{background:var(--ruby);text-decoration:line-through}.ans .off{opacity:.3}
 @media(max-width:560px){.q{font-size:1.6rem}.ans button{font-size:1.05rem;padding:.5rem .7rem;gap:.6rem}}
-canvas#pix{width:min(17rem,24vh,70vw);min-width:9rem;border:.5rem solid var(--ivory);background:var(--ivory);box-shadow:0 1rem 2.4rem #0008}
+canvas#pix{width:min(17rem,18vh,70vw);min-width:8rem;border:.5rem solid var(--ivory);background:var(--ivory);box-shadow:0 1rem 2.4rem #0008}
 .field{position:relative;width:min(44rem,100%);height:min(20rem,46vh);min-height:13rem;background:var(--ivory);border:.4rem solid var(--ivory);outline:1px solid var(--brass);outline-offset:.4rem;overflow:hidden}
 .field span{position:absolute;font:2.6rem/1 "Segoe UI Symbol","DejaVu Sans",serif;color:var(--ink);animation:bob 1.3s ease-in-out infinite alternate}
 .field .r{color:#c01f3f}
@@ -80,7 +81,7 @@ canvas#pix{width:min(17rem,24vh,70vw);min-width:9rem;border:.5rem solid var(--iv
 .card{background:var(--ivory);color:var(--ink);border-radius:.4rem;padding:.9rem 2.4rem;box-shadow:0 1.2rem 3rem #0009;max-width:48rem}
 .card .big{font-size:2.6rem;overflow-wrap:anywhere}
 .clues{list-style:none;margin:0;padding:0;font-size:1.5rem;width:min(44rem,100%);border-top:1px solid var(--line)}
-.clues li{padding:.7rem 1rem;border-bottom:1px solid var(--line)}.clues .no{opacity:.4}
+.clues li{padding:.35rem 1rem;border-bottom:1px solid var(--line)}.clues .no{opacity:.4}
 .mem.many{max-width:44rem}.mem.many span{font-size:2.3rem;line-height:4.2rem;width:3.6rem;height:4.4rem}
 @media(min-width:900px){.mem.many{max-width:52rem;flex-wrap:nowrap}.kb .res{grid-template-columns:auto 1fr auto;text-align:left;align-items:center;gap:.2rem 1.4rem}.kb .res svg,.kb #next{grid-row:1/3}.kb #next{grid-column:3}.kb h2,.kb p{grid-column:2;max-width:34rem;justify-self:start}}
 .ans .no2{pointer-events:none}
@@ -256,22 +257,23 @@ const PIC=[['🦁','Un lion'],['🌹','Une rose'],['🍓','Une fraise'],['🚀',
 const EMO=PIC.map(p=>p[0]).concat(['🎩','🔑','⏰','🧭','🎭','☕','🍋','🐘','🎯','🌙','🔔','🎬']);
 const IV=['#f8eedd','#2a060e'],RU=['#8c1a38','#f8eedd'],DK=['#210409','#e6bf85'];
 const KIND=[['quiz','Quitte ou double',...IV],['raf','Rafale',...RU],['lie','Le mensonge',...DK],['duel','Duel',...RU],['pic','Image mystère',...DK],['num','Au plus près',...IV],['mime','Mime',...RU],['mem','Mémoire',...DK],['bac','Petit bac',...RU],['qui','Énigme',...DK]];
-const RULE={quiz:'Choisis ta mise avant de voir la question. Gagné, tu l\'empoches. Raté, tu la perds.',raf:'Dix affirmations, vrai ou faux. Plus ta série est longue, plus ça rapporte.',lie:'Quatre affirmations incroyables. Une seule est fausse : trouve-la.',duel:'Choisis un adversaire. Le plus rapide à buzzer peut voler 100 points à l\'autre.',pic:'L\'image se dévoile très lentement. Réponds vite, mais ne te trompe pas.',num:'Tout le monde donne un nombre. Le plus proche gagne.',mem:'Mémorise les cartes : l\'une d\'elles va disparaître.',mime:'Fais deviner sans parler ni faire de bruit. 45 secondes.',bac:'Des mots, une lettre, très peu de temps.',qui:'Tout le monde joue. Moins il y a d\'indices, plus ça rapporte.'};
+const RULE={quiz:'Choisis ta mise avant de voir la question. Gagné, tu l\'empoches. Raté, tu la perds.',raf:'Dix affirmations, vrai ou faux. Plus ta série est longue, plus ça rapporte.',lie:'Quatre affirmations incroyables. Une seule est fausse : trouve-la.',duel:'Choisis un adversaire. Le plus rapide à buzzer peut voler 100 points à l\'autre.',pic:'L\'image se dévoile très lentement. Réponds vite, mais ne te trompe pas.',num:'Tout le monde donne un nombre. Le plus proche gagne.',mem:'Mémorise les cartes : l\'une d\'elles va disparaître.',mime:'Fais deviner sans parler ni faire de bruit, avant la fin du chrono.',bac:'Des mots, une lettre, très peu de temps.',qui:'Tout le monde joue. Moins il y a d\'indices, plus ça rapporte.'};
 /* cartes du destin : tirées au hasard avant une épreuve */
 const FATE=[['Points triplés','Tout ce que tu gagnes sur cette épreuve compte triple.',{m:3}],['Éclair','Deux fois moins de temps, deux fois plus de points.',{m:2,t:.5}],['Pickpocket','Si tu gagnes, tu voles aussi 100 points au premier du classement.',{steal:1}],['Bouclier','Une erreur ne te coûtera rien cette fois.',{safe:1}],['Échange','Tu peux échanger ton score avec celui d\'un autre joueur.',{swap:1}]];
-const AGES=['4 à 7 ans','8 à 12 ans','13 à 17 ans','18 ans et +'],SEC=[35,20,17,15];
+const AGES=['4 à 7 ans','8 à 12 ans','13 à 17 ans','18 ans et +'],TIMES=[[5,'5 s'],[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s'],[0,'Sans']];
 /* ---------- Médaillons à initiale ---------- */
 const COL=['#b3273f','#1f5f7a','#c98a2b','#5b3a78','#2f6b57','#b4552d','#3d4f8f','#8a6a52'];
 const mon=(i,mood)=>{const n=(S.ps[i]?S.ps[i].n:'').trim(),c=[...n][0]||'?',num=/^Joueur (\d)/.exec(n);
 return `<svg viewBox="0 0 100 100" aria-hidden="true"${mood<0?' opacity=".55"':''}><circle cx="50" cy="50" r="48" fill="${COL[i%8]}" stroke="#e6bf85" stroke-width="${mood>0?4:2}"/><circle cx="50" cy="50" r="41" fill="none" stroke="#f8eedd" stroke-opacity=".45"/><text x="50" y="67" text-anchor="middle" font-size="48" fill="#f8eedd" font-family="Gloock,Georgia,serif">${esc(num?num[1]:c.toUpperCase())}</text></svg>`};
 /* ---------- État ---------- */
-let S={ps:[{n:'Mamie',a:3},{n:'Papa',a:3},{n:'Léa',a:2},{n:'Tom',a:1}],rounds:3,timer:true,hard:false,v:3,fin:0,voice:true,snd:true,t:-1,bag:[],used:{}},tm=[],lock=false,keep=0;
+let S={ps:[{n:'Mamie',a:3},{n:'Papa',a:3},{n:'Léa',a:2},{n:'Tom',a:1}],rounds:3,timer:true,sec:10,hard:false,v:3,fin:0,voice:true,snd:true,t:-1,bag:[],used:{}},tm=[],lock=false,keep=0;
 const KEY='quizfamille3',save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const load=d=>{if(d&&Array.isArray(d.ps)&&d.ps.length>1)S=d.v==3?{...S,...d}:{...S,ps:d.ps.map(p=>({n:String(p.n||''),a:+p.a||0}))}};
+const load=d=>{if(d&&Array.isArray(d.ps)&&d.ps.length>1)S=d.v==3?{...S,...d}:{...S,ps:d.ps.map(p=>({n:String(p.n||''),a:+p.a||0}))};S.timer=!!S.sec};
 try{load(JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('quizfamille1')))}catch(e){}
 const clear=()=>{tm.forEach(x=>{clearTimeout(x);clearInterval(x)});tm=[];lock=false;try{speechSynthesis.cancel()}catch(e){}};
 const later=(f,ms)=>tm.push(setTimeout(f,ms));
-const total=()=>S.ps.length*S.rounds,cur=()=>S.t%S.ps.length,P=()=>S.ps[cur()],lastR=()=>S.t>=total()-S.ps.length,mult=()=>(lastR()?2:1)*(fx.m||1),lvl=p=>S.hard&&p.a?Math.min(3,p.a+1):p.a,sec=p=>SEC[p.a]*(S.hard&&p.a?.65:1)*(fx.t||1);let fx={};
+const kt=(n,min)=>Math.max(min,Math.round(n*(S.sec||15)/15*(fx.t||1)));
+const total=()=>S.ps.length*S.rounds,cur=()=>S.t%S.ps.length,P=()=>S.ps[cur()],lastR=()=>S.t>=total()-S.ps.length,mult=()=>(lastR()?2:1)*(fx.m||1),lvl=p=>S.hard&&p.a?Math.min(3,p.a+1):p.a,sec=p=>Math.max(4,(S.sec||20)*(p.a?1:1.5)*(S.hard&&p.a?.65:1)*(fx.t||1));let fx={};
 const draw=(key,list)=>{let u=S.used[key]||[];if(u.length>=list.length)u=[];const free=list.map((_,i)=>i).filter(i=>!u.includes(i)),i=free[rnd(free.length)];S.used[key]=[...u,i];save();return list[i]};
 /* ---------- Sons et voix ---------- */
 let ac;const tone=(f,t=0,d=.15,type='triangle',v=.16)=>{if(!S.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}catch(e){}};
@@ -292,13 +294,13 @@ const setup=()=>{clear();const going=S.t>=0&&S.t<total(),keepT=S.t;S.t=-1;bars()
 const seg=(id,arr,v)=>`<div class="row seg" id="${id}">${arr.map(([k,l])=>`<button data-v="${k}" aria-pressed="${k==v}">${l}</button>`).join('')}</div>`;
 show(`<div class="sign"><h1>Le grand quiz famille</h1></div><p>Écris les prénoms et choisis les âges : les questions s'adaptent. Une erreur coûte 50 points, sauf aux 4 à 7 ans.</p>
 <div class="ps">${S.ps.map((p,i)=>`<div class="pc">${mon(i)}${S.ps.length>2?`<button class="x" data-i="${i}" aria-label="Retirer ${esc(p.n)}">×</button>`:''}<input id="n${i}" maxlength="12" autocomplete="off" aria-label="Prénom du joueur ${i+1}" value="${esc(p.n)}"><select id="a${i}" aria-label="Âge">${AGES.map((a,k)=>`<option value="${k}"${k==p.a?' selected':''}>${a}</option>`).join('')}</select></div>`).join('')}</div>
-<div class="row">${S.ps.length<8?'<button id="add">Ajouter un joueur</button>':''}${seg('rd',[[2,'Courte'],[3,'Normale'],[5,'Longue']],S.rounds)}${seg('tmr',[[1,'Avec chrono'],[0,'Sans chrono']],+S.timer)}${seg('hrd',[[0,'Corsé'],[1,'Infernal']],+S.hard)}</div>
+<div class="row">${S.ps.length<8?'<button id="add">Ajouter un joueur</button>':''}${seg('rd',[[2,'Courte'],[3,'Normale'],[5,'Longue']],S.rounds)}${seg('hrd',[[0,'Corsé'],[1,'Infernal']],+S.hard)}</div><div class="row"><span>Temps pour répondre</span>${seg('tmr',TIMES,S.sec)}</div>
 <div class="row">${going?'<button class="go" id="res">Reprendre la partie</button>':''}<button class="go" id="start" data-f>${going?'Nouvelle partie':'Lancer le jeu'}</button></div>
 <details><summary>Comment le mettre sur la télé ?</summary><p>Ordinateur : branche-le avec un câble HDMI, puis appuie sur « Plein écran ». Téléphone : utilise la recopie d'écran (AirPlay sur iPhone, Smart View ou Caster sur Android) et tourne-le à l'horizontale. Une personne touche les réponses pour tout le monde. Au clavier : flèches, Entrée, ou les touches A, B, C, D.</p></details>`);
 S.ps.forEach((p,i)=>{$('n'+i).oninput=e=>{p.n=e.target.value;save();const o=e.target.closest('.pc').querySelector('svg');o.outerHTML=mon(i)};$('a'+i).onchange=e=>{p.a=+e.target.value;save()}});
 const reset=()=>{S.t=-1;save();setup()};
 on('.x',b=>{S.ps.splice(b.dataset.i,1);reset()});if($('add'))$('add').onclick=()=>{S.ps.push({n:'Joueur '+(S.ps.length+1),a:3});reset()};
-on('#rd button',b=>{S.rounds=+b.dataset.v;reset()});on('#hrd button',b=>{S.hard=!!+b.dataset.v;save();setup()});on('#tmr button',b=>{S.timer=!!+b.dataset.v;save();setup()});
+on('#rd button',b=>{S.rounds=+b.dataset.v;reset()});on('#hrd button',b=>{S.hard=!!+b.dataset.v;save();setup()});on('#tmr button',b=>{S.sec=+b.dataset.v;S.timer=!!S.sec;save();setup()});
 if($('res'))$('res').onclick=turn;
 $('start').onclick=()=>{S.ps.forEach((p,i)=>{p.n=p.n.trim()||'Joueur '+(i+1);p.s=0;p.j=1});S.t=0;S.bag=[];S.fin=0;save();good();turn()}};
 /* ---------- Roue ---------- */
@@ -314,9 +316,9 @@ const fate=id=>later(()=>{clear();const c=FATE[rnd(FATE.length)],me=cur();fx=c[2
 show(`<h2 class="turn">Carte du destin</h2><div class="fate"><p class="big">${c[0]}</p><p>${c[1]}</p></div>${fx.swap?`<p>Avec qui, ${esc(P().n)} ?</p><div class="row" id="ppl">${S.ps.map((p,i)=>i==me?'':`<button data-i="${i}">${esc(p.n)} (${p.s})</button>`).join('')}<button data-i="-1">Je garde mon score</button></div>`:'<button class="go" id="ok" data-f>Jouer</button>'}`);say('Carte du destin. '+c[0]+'. '+c[1]);
 if(fx.swap)on('#ppl button',b=>{const o=S.ps[b.dataset.i];if(o){[o.s,P().s]=[P().s,o.s];save();bars();good()}clear();GAME[id]()});else $('ok').onclick=()=>{clear();GAME[id]()}},400);
 /* ---------- Chrono ---------- */
-const bar=()=>S.timer?'<div class="bar" id="bar"><i></i></div>':'';
+const bar=()=>S.timer?'<div class="tb" id="bar"><div class="bar"><i></i></div><b class="big"></b></div>':'';
 const clock=(sec,done,tick)=>{const t0=Date.now();let last=99,beat=t0;const iv=setInterval(()=>{const l=Math.max(0,1-(Date.now()-t0)/sec/1000),b=$('bar');if(tick)tick(1-l);if(!S.timer){if(l<=0)clearInterval(iv);return}
-if(b){b.firstChild.style.transform=`scaleX(${l})`;b.className='bar'+(l<.3?' hot':'')}const nb=Date.now();if(nb-beat>(l<.3?420:l<.6?750:1100)){beat=nb;tone(62,0,.16,'sine',.3);tone(52,.13,.16,'sine',.2)}const s=Math.ceil(l*sec);if(s<last&&s<=5&&s>0)tone(880,0,.06,'square',.06);last=s;if(l<=0){clearInterval(iv);done()}},100);tm.push(iv);return()=>Math.max(0,1-(Date.now()-t0)/sec/1000)};
+if(b){b.firstChild.firstChild.style.transform=`scaleX(${l})`;b.firstChild.className='bar'+(l<.3?' hot':'');b.lastChild.textContent=Math.ceil(l*sec)}const nb=Date.now();if(nb-beat>(l<.3?420:l<.6?750:1100)){beat=nb;tone(62,0,.16,'sine',.3);tone(52,.13,.16,'sine',.2)}const s=Math.ceil(l*sec);if(s<last&&s<=5&&s>0)tone(880,0,.06,'square',.06);last=s;if(l<=0){clearInterval(iv);done()}},100);tm.push(iv);return()=>Math.max(0,1-(Date.now()-t0)/sec/1000)};
 /* ---------- Fin d'épreuve ---------- */
 const give=(i,n)=>{n*=mult();S.ps[i].s+=n;return n};
 const take=(i,n)=>{n=Math.min(n,S.ps[i].s);S.ps[i].s-=n;return n};
@@ -346,7 +348,7 @@ m.querySelectorAll('.ans button').forEach((b,i)=>b.onclick=()=>{if(busy)return;b
 $('cb').innerHTML=[...Array(10)].map((_,j)=>`<i class="${j<marks.length?marks[j]?'y':'n':''}"></i>`).join('');$('sm').textContent=sum*mult()+' points'+(run>1?', série de '+run:'');later(next,yes?250:q[2]?1700:900)})};
 const stop=()=>{const c=marks.filter(Boolean).length;finish(c>4,`${c} sur 10 : +${give(cur(),sum)}`,c==10?'Sans-faute, impressionnant !':n<10?'Le temps est écoulé.':'')};
 show(`${bar()}<div class="combo" id="cb">${'<i></i>'.repeat(10)}</div><p class="tag" id="sm">0 point</p><div id="st" style="min-height:7rem;display:grid;place-content:center;gap:.5rem"></div><div class="ans"><button><b>A</b><span>Vrai</span></button><button><b>B</b><span>Faux</span></button></div>`);
-clock((p.a?45:80)*(fx.t||1)*(S.hard&&p.a?.75:1),stop);next()},
+clock(kt(p.a?45:80,20)*(S.hard&&p.a?.75:1),stop);next()},
 lie(){const p=P();if(!p.a){const no=VF[0].filter(x=>!x[1]),y=no[rnd(no.length)];return choice('Quelle phrase est fausse ?',[y[0],...mix(VF[0].filter(x=>x[1])).slice(0,3).map(x=>x[0])],{note:y[2]||''})}
 const q=draw('lie',LIE);choice('Trouve le mensonge',[q[0],...q.slice(2)],{note:q[1],read:1,slow:1.8})},
 duel(){const me=cur(),p=P();show(`<h2 class="q">${esc(p.n)}, qui défies-tu ?</h2><div class="row" id="ppl">${S.ps.map((x,i)=>i==me?'':`<button class="go" data-i="${i}">${esc(x.n)}</button>`).join('')}</div>`);say('Qui défies-tu ?');
@@ -375,16 +377,16 @@ mime(){const a=P().a?1:0,w=draw('m'+a,MIME[a]),p=P(),me=cur();
 show(`<h2 class="q">Tout le monde ferme les yeux, sauf ${esc(p.n)} !</h2><div class="res">${mon(me)}</div>${p.a==0?'<p>Un grand peut lui souffler le mot à l\'oreille.</p>':''}<button class="go" id="see" data-f>Voir le mot secret</button>`);say('Tout le monde ferme les yeux, sauf '+p.n);
 $('see').onclick=()=>{clear();show(`<div class="card"><p>Mot secret</p><p class="big">${w}</p></div><p>Il disparaît dans 5 secondes…</p>`);later(()=>{clear();show(`${bar()}<h2 class="q">Ouvrez les yeux ! Que mime ${esc(p.n)} ?</h2><div class="res">${mon(me,1)}</div><p>Qui a trouvé ?</p>${people(me)}`);say('Ouvrez les yeux !');
 const done=g=>{if(g<0)return finish(false,'Personne n\'a trouvé !','C\'était : '+w);const x=give(me,100),y=give(g,50);finish(g,`${esc(S.ps[g].n)} a trouvé !`,`C'était : ${w}. ${esc(p.n)} +${x}, ${esc(S.ps[g].n)} +${y}`)};
-clock((p.a?45:75)*(fx.t||1),()=>done(-1));on('#ppl button',b=>done(+b.dataset.i))},5000)}},
+clock(kt(p.a?45:75,20),()=>done(-1));on('#ppl button',b=>done(+b.dataset.i))},5000)}},
 bac(){const c=draw('bac',BAC),L=c[1].split(' ')[rnd(6)],p=P(),N=[3,3,4,5][lvl(p)];const word=/^[aeiouhéœ]/i.test(c[0])?'d\'':'de ';
 show(`${bar()}<div class="card"><p style="font-size:1.4rem">${p.a==0?'Trouve 3 noms '+word+c[0]:'Trouve '+N+' '+c[0]+' avec la lettre'}</p><p class="big" style="font-size:6.5rem;line-height:1">${p.a==0?'1, 2, 3':L}</p></div><p>${p.a==0?'Pas besoin de lettre pour les petits !':'Dis tes réponses à voix haute, la famille juge.'}</p><p>Combien de bonnes réponses ?</p><div class="row" id="nb">${[...Array(N+1).keys()].map(n=>`<button class="go" data-i="${n}">${n}</button>`).join('')}</div>`);
 say(p.a==0?'Trouve trois '+c[0]:`Trouve ${N} ${c[0]} avec la lettre ${L}`);
-clock([60,35,30,25][p.a]*(fx.t||1),()=>{bad();const b=$('bar');if(b)b.outerHTML='<p class="tag">Temps écoulé ! Comptez les réponses</p>'});
+clock(kt([60,35,30,25][p.a],8),()=>{bad();const b=$('bar');if(b)b.outerHTML='<p class="tag">Temps écoulé ! Comptez les réponses</p>'});
 on('#nb button',b=>{const n=+b.dataset.i;if(!n)return finish(false,'Aïe, zéro !','');finish(true,`${esc(p.n)} marque +${give(cur(),n*40+(n==N?80:0))} !`,n==N?'Sans-faute : +80 de bonus !':'')})},
 qui(){const q=draw('qui',QUI);show(`${bar()}<h2 class="q">Qui suis-je ?</h2><ol class="clues">${[1,2,3].map(i=>`<li class="${i>1?'no':''}">${i>1?'…':q[i]}</li>`).join('')}</ol><p class="tag" id="wo">Vaut ${200*mult()} points</p><button id="rev">Voir la réponse</button><p>Qui a trouvé en premier ?</p>${people()}`);say(q[1]);
-let worth=200;const li=m.querySelectorAll('.clues li'),open=i=>{worth-=50;$('wo').textContent='Vaut '+worth*mult()+' points';li[i-1].textContent=q[i];li[i-1].className='';tone(660,0,.2);say(q[i])};later(()=>open(2),12000);later(()=>open(3),24000);
+let worth=200;const li=m.querySelectorAll('.clues li'),open=i=>{worth-=50;$('wo').textContent='Vaut '+worth*mult()+' points';li[i-1].textContent=q[i];li[i-1].className='';tone(660,0,.2);say(q[i])};later(()=>open(2),kt(40,15)*300);later(()=>open(3),kt(40,15)*600);
 const stop=()=>{clear();const r=$('rev');if(r)r.outerHTML=`<p class="tag" style="font-size:1.6rem">${q[0]}</p>`;if($('bar'))$('bar').remove()};
-$('rev').onclick=stop;clock(40,()=>{bad();stop()});
+$('rev').onclick=stop;clock(kt(40,15),()=>{bad();stop()});
 on('#ppl button',b=>{const i=+b.dataset.i;i<0?finish(false,'Personne !','C\'était : '+q[0]):finish(i,`${esc(S.ps[i].n)} marque +${give(i,worth)} !`,'C\'était : '+q[0])})}
 };
 /* ---------- Podium ---------- */
@@ -392,7 +394,7 @@ const finale=()=>{clear();bars();const q=draw('fin',FINAL),bet=S.ps.map(()=>0),o
 const toggles=(arr,act)=>`<div class="lines">${S.ps.map((p,i)=>`<div><span>${esc(p.n)} : ${p.s}</span>${arr.map(([v,l])=>`<button data-i="${i}" data-v="${v}" aria-pressed="${act(i)==v}">${l}</button>`).join('')}</div>`).join('')}</div>`;
 const wire=f=>on('.lines button',b=>{f(+b.dataset.i,+b.dataset.v);b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));tone(520,0,.1)});
 show(`<h2 class="turn">La grande finale</h2><p style="font-size:1.25rem">Une dernière question pour tout le monde. Combien de tes points tu mets en jeu ?</p>${toggles([[0,'Rien'],[.5,'La moitié'],[1,'Tout']],()=>0)}<button class="go" id="ok">Voir la question</button>`);say('La grande finale. Combien de tes points tu mets en jeu ?');wire((i,v)=>bet[i]=v);
-$('ok').onclick=()=>{clear();curtain();show(`${bar()}<h2 class="q" style="font-size:2.8rem">${q[0]}</h2><p>Chacun écrit sa réponse en secret, sur un papier.</p><button class="go" id="ok">Révéler la réponse</button>`);say(q[0]);clock(45,()=>bad());
+$('ok').onclick=()=>{clear();curtain();show(`${bar()}<h2 class="q" style="font-size:2.8rem">${q[0]}</h2><p>Chacun écrit sa réponse en secret, sur un papier.</p><button class="go" id="ok">Révéler la réponse</button>`);say(q[0]);clock(kt(45,20),()=>bad());
 $('ok').onclick=()=>{clear();good();show(`<div class="card pop"><p>La réponse</p><p class="big">${q[1]}</p></div><p>Qui a trouvé ?</p>${toggles([[1,'Trouvé'],[0,'Raté']],()=>0)}<button class="go" id="ok">Voir le podium</button>`);wire((i,v)=>ok[i]=!!v);
 $('ok').onclick=()=>{S.ps.forEach((p,i)=>{const x=Math.round(p.s*bet[i]);p.s+=ok[i]?Math.max(x,100):-x});S.fin=1;save();curtain();later(()=>end(),400)}}}};
 const end=()=>{clear();bars();win();const r=S.ps.map((p,i)=>({...p,i})).sort((a,b)=>b.s-a.s);r.forEach(p=>p.r=1+r.filter(x=>x.s>p.s).length);const w=r.filter(p=>p.r==1),names=w.map(p=>esc(p.n)).join(' et '),hh=['','9rem','6.5rem','4.6rem'];
