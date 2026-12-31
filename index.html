@@ -351,101 +351,220 @@ let prevenu=0;
 const bulle=(t,m)=>{const e=document.createElement('div');e.className='bu'+(m?' m':'');e.textContent=t;$('#fil').append(e);e.scrollIntoView({block:'end',behavior:'smooth'});return e};
 const carte=l=>{const e=document.createElement('div');e.className='pn';e.innerHTML=l.map(x=>`<div class="lg">${th(P[x.id],46)}<span>${P[x.id].n}<small>${P[x.id].r.nom}</small></span><b>${x.q} x ${eu(P[x.id].e)}</b></div>`).join('')+`<div class="tot" style="margin:8px 0 12px"><h3>Total</h3><h3>${eu(prix(l))}</h3></div><button class="b r">Tout mettre dans mon sac</button>`;
  e.lastChild.onclick=ev=>{l.forEach(x=>mettre(x.id,x.q));sauter(l.map((x,i)=>({...x,...centre(e.querySelectorAll('.th')[i])})));ev.target.disabled=true;ev.target.textContent='C’est dans le sac'};$('#fil').append(e);e.scrollIntoView({block:'end',behavior:'smooth'})};
-const REGLE=()=>`Tu es Infinity, le conseiller de la supérette autonome Infinity Shopp, ouverte 24h/24. Tu aides les clients à choisir : recettes, budget, idées, où trouver un produit. Réponds en français simple, chaleureux, 3 phrases maximum, sans émoji ni markdown. Ta réponse est aussi lue à voix haute, comme dans une vraie discussion : phrases courtes, et une question en retour quand il manque le nombre de personnes ou le budget. Adapte les quantités au nombre d'adultes et d'enfants. Souviens-toi de ce que la personne a déjà dit (nombre, budget, goûts) sans le redemander. Réponds à sa dernière phrase, jamais avec la même recette ni la même formulation que plus tôt, sauf si elle demande la recette en cours. Varie beaucoup : rapide, mijoté, végétarien, du monde, dessert. Si elle veut des idées, propose-en trois différentes et laisse-la choisir. Si elle demande comment faire, donne les étapes en quelques phrases courtes. Propose uniquement des produits de ce catalogue, avec leur identifiant exact. Respecte le budget demandé en calculant avec les prix. Pour une allergie ou un régime médical, ne garantis jamais qu'un produit convient : dis de vérifier l'étiquette ou de demander à un professionnel. Tu n'as pas les stocks. Si la question n'a rien à voir avec les courses ou le magasin, ramène gentiment aux courses.
+const REGLE=()=>`Tu es Infinity, le conseiller de la supérette autonome Infinity Shopp, ouverte 24h/24. Tu aides les clients à choisir : recettes, budget, idées, où trouver un produit. Réponds en français simple, chaleureux, 3 phrases maximum, sans émoji ni markdown. Ta réponse est aussi lue à voix haute, comme dans une vraie discussion : phrases courtes, et une question en retour quand il manque le nombre de personnes ou le budget. Adapte les quantités au nombre d'adultes et d'enfants. Souviens-toi de ce que la personne a déjà dit (nombre, budget, goûts) sans le redemander. Réponds à sa dernière phrase, jamais avec la même recette ni la même formulation que plus tôt, sauf si elle demande la recette en cours. Varie beaucoup : salades, pâtes, riz, viandes, poissons, soupes, plats du monde, végétarien, apéros, gâteaux, et pioche dans tous les rayons. Ne propose des crêpes que si on t'en demande. Tu peux citer un ingrédient absent du catalogue en disant qu'il est à prévoir en plus, sans le mettre dans "articles". Si elle veut des idées, propose-en trois différentes et laisse-la choisir. Si elle demande comment faire, donne les étapes en quelques phrases courtes. Propose uniquement des produits de ce catalogue, avec leur identifiant exact. Respecte le budget demandé en calculant avec les prix. Pour une allergie ou un régime médical, ne garantis jamais qu'un produit convient : dis de vérifier l'étiquette ou de demander à un professionnel. Tu n'as pas les stocks. Si la question n'a rien à voir avec les courses ou le magasin, ramène gentiment aux courses.
 Réponds uniquement par un objet JSON : {"texte":"...","articles":[{"id":"epicerie5","q":1}]}. "articles" est vide si aucun produit n'est utile.
 Catalogue (id | nom | prix en euros | rayon) :
 ${Object.values(P).map(p=>`${p.id} | ${p.n} | ${p.e.toFixed(2)} | ${p.r.nom}`).join('\n')}
 Sac actuel : ${E.sac.map(x=>x.q+' '+P[x.id].n).join(', ')||'vide'}`;
-/* 6 bis. le chef sans IA : recettes enregistrées + mémoire de la conversation. Sert quand la vraie IA ne répond pas.
-   [nom, étiquettes, minutes, ingrédients [produit, 1 pour N personnes], préparation] */
-const REC=[
-['crêpes au sucre et citron','crepe sucre dessert vege',30,[['epicerie5',8],['epicerie7',6],['laitiers0',6],['epicerie6',8],['laitiers3',8],['fruits2',6]],'Mélangez la farine et les œufs, ajoutez le lait petit à petit. Cuisez chaque crêpe une minute par côté, puis sucre et citron.'],
-['crêpes jambon fromage','crepe sale plat porc viande',30,[['epicerie5',8],['epicerie7',6],['laitiers0',6],['fromages0',4],['fromages4',4],['laitiers3',8]],'Faites la pâte avec farine, œufs et lait. Garnissez chaque crêpe de jambon et de fromage, puis repliez-la dans la poêle.'],
-['crêpes à la banane','crepe sucre dessert vege',30,[['epicerie5',8],['epicerie7',6],['laitiers0',6],['fruits5',5],['epicerie6',8],['laitiers3',8]],'Faites vos crêpes, puis dorez les bananes en rondelles avec du beurre et du sucre. Garnissez et roulez.'],
-['crêpes aux fraises et crème','crepe sucre dessert vege',30,[['epicerie5',8],['epicerie7',6],['laitiers0',6],['fruits4',4],['laitiers4',6],['epicerie6',8]],'Préparez les crêpes. Fouettez la crème avec un peu de sucre, puis ajoutez les fraises coupées.'],
-['crêpes au chèvre et salade','crepe sale plat vege',30,[['epicerie5',8],['epicerie7',6],['laitiers0',6],['fromages5',3],['fruits6',4]],'Faites les crêpes, garnissez de chèvre, chauffez deux minutes et servez avec la salade.'],
-['pâtes à la tomate fraîche','sale plat vege enfant',15,[['epicerie3',4],['fruits3',4],['fromages4',4],['epicerie8',8]],'Pendant que les pâtes cuisent, faites revenir les tomates dix minutes à l’huile. Mélangez et ajoutez le fromage.'],
-['pâtes à la carbonara maison','sale plat porc viande enfant',20,[['epicerie3',4],['fromages0',4],['laitiers4',4],['epicerie7',6],['fromages4',4]],'Dorez le jambon. Mélangez crème, œufs et fromage, puis versez sur les pâtes chaudes, hors du feu.'],
-['gratin de pâtes au jambon','sale plat porc viande enfant four',35,[['epicerie3',4],['fromages0',4],['laitiers4',4],['fromages4',3]],'Cuisez les pâtes, mélangez avec le jambon et la crème, couvrez de fromage et gratinez vingt minutes au four.'],
-['pâtes au citron et poulet','sale plat viande',20,[['epicerie3',4],['boucherie4',2],['fruits2',6],['laitiers4',4]],'Dorez le poulet en lamelles, ajoutez la crème et le jus de citron, puis les pâtes.'],
-['riz au poulet et à la crème','sale plat viande enfant',25,[['epicerie4',4],['boucherie4',2],['laitiers4',4],['fruits2',6]],'Cuisez le riz. Faites dorer le poulet dix minutes, ajoutez la crème et un filet de citron.'],
-['riz sauté aux œufs et au jambon','sale plat porc viande',15,[['epicerie4',4],['epicerie7',4],['fromages0',4],['epicerie8',8]],'Brouillez les œufs dans une poêle chaude, ajoutez le jambon et le riz cuit, puis faites sauter cinq minutes.'],
-['tomates farcies au riz','sale plat vege four',45,[['fruits3',2],['epicerie4',6],['fromages4',4],['epicerie7',6]],'Videz les tomates, mélangez leur chair avec le riz cuit, l’œuf et le fromage. Remplissez et cuisez trente minutes au four.'],
-['omelette au fromage et salade','sale plat vege',10,[['epicerie7',2],['fromages4',5],['fruits6',4],['boulangerie0',4]],'Battez les œufs, versez dans une poêle beurrée, ajoutez le fromage et pliez au bout de trois minutes.'],
-['œufs cocotte à la crème','sale plat vege four',15,[['epicerie7',3],['laitiers4',5],['fromages3',5],['boulangerie0',3]],'Mettez crème, fromage et un œuf dans chaque ramequin. Dix minutes au four, avec des mouillettes.'],
-['burgers maison','sale plat viande enfant',20,[['boucherie0',2],['boulangerie5',5],['fromages2',5],['fruits3',5],['fruits6',5]],'Grillez les steaks, posez l’emmental dessus pour le faire fondre, puis montez les burgers dans la brioche toastée.'],
-['croque-monsieur','sale plat porc viande enfant',15,[['boulangerie1',4],['fromages0',4],['fromages4',4],['laitiers3',8]],'Tartinez le pain de beurre, garnissez de jambon et de fromage, puis dorez à la poêle ou au four.'],
-['steak et salade de tomates','sale plat viande leger',10,[['boucherie0',2],['fruits3',4],['fruits6',4],['boulangerie0',4]],'Saisissez les steaks deux minutes par côté. Servez avec tomates, salade et baguette.'],
-['rumsteck, riz et tomates poêlées','sale plat viande',20,[['boucherie1',2],['epicerie4',4],['fruits3',4]],'Lancez le riz, poêlez les tomates, puis saisissez la viande deux à trois minutes par côté.'],
-['côtes de porc aux pommes','sale plat porc viande',25,[['boucherie2',2],['fruits0',4],['laitiers3',8],['epicerie4',4]],'Dorez les côtes de porc et laissez-les bien cuire. Faites fondre les pommes au beurre à côté et servez avec du riz.'],
-['merguez, riz et tomates','sale plat viande',20,[['boucherie3',3],['epicerie4',4],['fruits3',3]],'Grillez les merguez, faites compoter les tomates et servez sur le riz.'],
-['brochettes et salade fraîche','sale plat viande ami',20,[['boucherie5',2],['fruits6',4],['fruits3',4],['boulangerie0',4]],'Grillez les brochettes douze minutes en les tournant. Servez avec la salade.'],
-['salade de chèvre chaud','sale plat vege leger',15,[['fromages5',3],['boulangerie0',4],['fruits6',3],['fruits3',4]],'Posez le chèvre sur des tranches de baguette, passez cinq minutes au four et servez sur la salade.'],
-['salade complète au poulet','sale plat viande leger',20,[['boucherie4',3],['fruits6',3],['fruits3',4],['fromages3',5],['fruits2',6]],'Grillez le poulet, coupez-le et mélangez avec la salade, les tomates et le comté. Assaisonnez au citron.'],
-['quiche et salade','sale plat porc viande',10,[['boulangerie7',4],['fruits6',4],['fruits3',4]],'Réchauffez la quiche au four et servez-la avec la salade et les tomates.'],
-['soirée pizza','sale plat vege enfant ami',12,[['boulangerie6',2],['fruits6',5],['epicerie2',5]],'Passez les pizzas dix minutes au four bien chaud et ajoutez une salade.'],
-['tartines gratinées tomate et comté','sale plat vege',12,[['boulangerie1',4],['fruits3',4],['fromages3',4]],'Posez tomates et comté sur le pain, puis gratinez huit minutes au four.'],
-['pain perdu','sucre dessert matin vege enfant',15,[['boulangerie5',4],['epicerie7',5],['laitiers0',6],['epicerie6',10],['laitiers3',10]],'Trempez les tranches de brioche dans le mélange œufs, lait et sucre, puis dorez-les au beurre.'],
-['gâteau au yaourt','sucre dessert vege enfant four',45,[['laitiers1',8],['epicerie5',10],['epicerie6',10],['epicerie7',8],['epicerie8',12]],'Mélangez un pot de yaourt, deux de sucre, trois de farine, trois œufs et un demi-pot d’huile. Trente-cinq minutes au four, avec de la levure si vous en avez.'],
-['tarte fine aux pommes sans moule','sucre dessert vege four',40,[['fruits0',4],['epicerie5',10],['laitiers3',6],['epicerie6',10]],'Faites une pâte avec farine, beurre et un peu d’eau. Étalez, couvrez de pommes et de sucre, puis trente minutes au four.'],
-['fraises au fromage blanc','sucre dessert vege leger',5,[['fruits4',3],['laitiers5',4],['epicerie6',12]],'Coupez les fraises, sucrez légèrement et versez le fromage blanc.'],
-['salade de fruits','sucre dessert vege leger',10,[['fruits0',5],['fruits1',5],['fruits5',5],['fruits2',8]],'Coupez les fruits et arrosez de citron. Gardez au frais jusqu’au dessert.'],
-['bananes poêlées à la crème','sucre dessert vege',10,[['fruits5',3],['laitiers3',10],['epicerie6',12],['laitiers4',5]],'Dorez les bananes au beurre avec le sucre, puis ajoutez une cuillère de crème.'],
-['petit déjeuner viennoiseries','matin sucre vege',5,[['boulangerie2',1],['epicerie2',5],['epicerie0',8],['fruits1',5]],'Réchauffez les croissants trois minutes au four et pressez les oranges.'],
-['petit déjeuner tartines et fruits','matin sucre vege leger',5,[['boulangerie0',3],['laitiers3',8],['fruits4',4],['laitiers1',4]],'Grillez la baguette, tartinez de beurre et servez avec les fraises et le yaourt.'],
-['brunch salé','matin sale porc viande ami',20,[['epicerie7',3],['fromages0',4],['boulangerie1',4],['fromages3',5],['epicerie2',5]],'Brouillez les œufs à feu doux et servez avec jambon, comté et pain grillé.'],
-['apéro croustillant','apero sale vege ami',5,[['aperitif0',4],['aperitif5',4],['boulangerie0',4],['aperitif4',5]],'Tranchez la baguette, tartinez et posez tout au milieu de la table.'],
-['planche charcuterie et fromages','apero sale porc viande ami',10,[['fromages1',5],['fromages3',5],['fromages5',5],['boulangerie1',5],['aperitif4',6]],'Coupez le saucisson et les fromages, ajoutez les olives et le pain.'],
-['toasts chèvre et tomate','apero sale vege ami',12,[['boulangerie0',4],['fromages5',4],['fruits3',5]],'Garnissez les tranches de baguette et passez-les cinq minutes au four.'],
-['mini brochettes chorizo et fromage','apero sale porc viande ami',8,[['aperitif6',5],['aperitif7',4],['aperitif4',6],['aperitif3',5]],'Piquez un dé de fromage, un morceau de chorizo et une olive. C’est prêt.']];
-let M={p:0,b:0,vus:[],r:null,t:[],non:[],choix:[],perdu:0};
+/* 6 bis. le chef sans IA : grand carnet + mémoire de la conversation. Sert quand la vraie IA ne répond pas.
+   nom | famille et moments | minutes | produits de l'appli | à ajouter (pas encore dans l'appli) | préparation */
+const ING={pom:['fruits0',4],ora:['fruits1',4],cit:['fruits2',6],tom:['fruits3',4],fra:['fruits4',4],ban:['fruits5',4],sal:['fruits6',4],cel:['fruits7',6],bag:['boulangerie0',4],cam:['boulangerie1',4],cro:['boulangerie2',1],pch:['boulangerie3',1],bri:['boulangerie5',5],piz:['boulangerie6',2],qui:['boulangerie7',4],lai:['laitiers0',6],yao:['laitiers1',4],beu:['laitiers3',8],cre:['laitiers4',4],fbl:['laitiers5',4],jam:['fromages0',4],sau:['fromages1',5],emm:['fromages2',4],com:['fromages3',5],rap:['fromages4',5],che:['fromages5',3],ste:['boucherie0',2],rum:['boucherie1',2],por:['boucherie2',2],mer:['boucherie3',3],pou:['boucherie4',2],bro:['boucherie5',2],caf:['epicerie0',8],eau:['epicerie1',6],jus:['epicerie2',5],pat:['epicerie3',4],riz:['epicerie4',4],far:['epicerie5',8],suc:['epicerie6',10],oeu:['epicerie7',4],hui:['epicerie8',12],chi:['aperitif0',4],crk:['aperitif3',4],oli:['aperitif4',6],tar:['aperitif5',5],czo:['aperitif6',5],des:['aperitif7',4]};
+const REC=`une salade de chèvre au miel|salade plat leger|15|che sal bag|miel, noix|Posez le chèvre sur des tranches de baguette, ajoutez un filet de miel et passez cinq minutes au four. Servez sur la salade avec les noix.
+une salade niçoise|salade plat leger|20|tom sal oeu oli|thon en boîte, haricots verts|Cuisez les œufs dix minutes. Mélangez salade, tomates, haricots, thon et olives, puis ajoutez les œufs.
+une salade César au poulet|salade plat|20|pou sal bag com|sauce César|Grillez le poulet et des cubes de pain. Mélangez à la salade avec le comté en copeaux et la sauce.
+une salade tomates mozzarella|salade plat leger|8|tom hui|mozzarella, basilic|Alternez tomates et mozzarella, arrosez d’huile et ajoutez le basilic.
+une salade grecque|salade plat leger|10|tom oli hui cit|feta, concombre, oignon rouge|Coupez tout en gros dés, arrosez d’huile et de citron, puis émiettez la feta.
+une salade de riz du soleil|salade plat enfant|25|riz tom oeu oli|thon en boîte, maïs|Cuisez le riz et refroidissez-le. Mélangez avec tomates, maïs, thon, olives et œufs durs.
+une salade de pâtes au poulet|salade plat enfant|20|pat pou tom des|pesto|Cuisez les pâtes et le poulet, laissez refroidir, puis mélangez avec les tomates, les dés de fromage et le pesto.
+une salade céleri, pomme et noix|salade plat leger|10|cel pom cit yao|noix|Coupez céleri et pommes en bâtonnets, assaisonnez avec yaourt et citron, puis ajoutez les noix.
+une salade de lentilles au lard|salade plat|25|sal hui|lentilles, lardons, échalote|Cuisez les lentilles vingt minutes. Dorez les lardons et mélangez le tout encore tiède.
+une salade de fraises, chèvre et amandes|salade plat leger|10|fra che sal|amandes, vinaigre balsamique|Mélangez la salade, les fraises et le chèvre émietté. Ajoutez amandes et balsamique.
+une salade au saumon fumé et agrumes|salade plat leger poisson|10|sal ora cit|saumon fumé, avocat|Disposez saumon, avocat et quartiers d’orange sur la salade, puis arrosez de citron.
+un taboulé maison|salade plat leger|20|tom cit hui|semoule, menthe, concombre|Faites gonfler la semoule avec le jus de citron et l’huile. Ajoutez tomates, concombre et menthe.
+des pâtes à la tomate fraîche|pates plat enfant|15|pat tom rap hui||Faites revenir les tomates dix minutes à l’huile, mélangez aux pâtes et ajoutez le fromage.
+des pâtes à la bolognaise|pates plat enfant|30|pat ste tom rap|oignon, carotte|Faites revenir l’oignon et la viande émiettée, ajoutez tomates et carotte, puis laissez mijoter vingt minutes.
+des pâtes carbonara|pates plat enfant|20|pat oeu rap|lardons, poivre|Dorez les lardons. Mélangez œufs et fromage, puis versez sur les pâtes chaudes, hors du feu.
+des pâtes au saumon et à la crème|pates plat poisson|20|pat cre cit|saumon frais, aneth|Faites cuire le saumon en dés, ajoutez la crème et le citron, puis les pâtes.
+des pâtes au chorizo|pates plat|18|pat czo tom cre||Dorez le chorizo, ajoutez les tomates et la crème, puis mélangez aux pâtes.
+des pâtes au pesto et poulet|pates plat|20|pat pou com|pesto|Dorez le poulet en lamelles, mélangez avec les pâtes et le pesto, puis ajoutez le comté.
+des pâtes aux quatre fromages|pates plat enfant|18|pat cre emm com che||Faites fondre les fromages dans la crème à feu doux et versez sur les pâtes.
+des lasagnes maison|pates plat four ami|60|ste tom lai far beu rap|plaques de lasagnes, oignon|Préparez une sauce viande et tomate et une béchamel. Alternez avec les plaques et cuisez trente-cinq minutes au four.
+un gratin de pâtes au jambon|pates plat four enfant|35|pat jam cre rap||Mélangez pâtes cuites, jambon et crème, couvrez de fromage et gratinez vingt minutes.
+des pâtes aux champignons|pates plat|20|pat cre com|champignons, ail|Poêlez les champignons avec l’ail, ajoutez la crème, puis les pâtes et le comté.
+des pâtes au thon et olives|pates plat poisson|15|pat tom oli hui|thon en boîte|Chauffez tomates, olives et thon, puis mélangez aux pâtes.
+un risotto au comté|riz plat|30|riz com beu|bouillon, oignon|Nacrez le riz avec l’oignon, ajoutez le bouillon petit à petit, puis finissez avec beurre et comté.
+un risotto aux champignons|riz plat|35|riz com beu|champignons, bouillon|Poêlez les champignons, ajoutez le riz, puis le bouillon louche par louche. Finissez au comté.
+du riz cantonais|riz plat enfant monde|20|riz oeu jam hui|petits pois, sauce soja|Brouillez les œufs, ajoutez jambon, petits pois et riz cuit, puis un trait de sauce soja.
+du riz au poulet et citron|riz plat|25|riz pou cre cit||Dorez le poulet, ajoutez crème et citron, puis servez sur le riz.
+une paella express|riz plat monde ami|40|riz pou czo tom|crevettes, petits pois, épices à paella|Dorez poulet et chorizo, ajoutez riz, tomates, épices et eau. Mettez les crevettes en fin de cuisson.
+un curry de poulet au lait de coco|poulet plat monde|30|pou riz tom|lait de coco, curry, oignon|Dorez le poulet avec l’oignon et le curry, ajoutez tomates et lait de coco, puis laissez mijoter quinze minutes.
+un poulet basquaise|poulet plat|45|pou tom riz|poivrons, oignon|Dorez le poulet, ajoutez poivrons, oignon et tomates, et laissez mijoter trente minutes.
+du poulet à la crème et champignons|poulet plat|30|pou cre riz|champignons|Dorez le poulet, ajoutez champignons et crème, puis laissez cuire quinze minutes.
+du poulet pané maison|poulet plat enfant|25|pou oeu far hui|chapelure|Passez le poulet dans la farine, l’œuf, puis la chapelure. Dorez-le bien des deux côtés.
+du poulet miel et citron|poulet plat|25|pou cit riz|miel, sauce soja|Faites mariner le poulet dix minutes, puis caramélisez-le à la poêle et cuisez-le à cœur.
+des wraps au poulet|poulet sandwich plat enfant|15|pou sal tom yao|tortillas de blé, épices|Grillez le poulet épicé, garnissez les tortillas avec salade, tomates et sauce au yaourt.
+des tacos mexicains|viande sandwich plat monde ami|25|ste tom sal rap|tortillas, haricots rouges, épices|Faites revenir la viande avec les épices et les haricots, puis garnissez les tortillas.
+un chili con carne|viande plat monde ami|40|ste tom riz|haricots rouges, oignon, épices à chili|Dorez viande et oignon, ajoutez tomates, haricots et épices, puis mijotez vingt-cinq minutes.
+des burgers maison|viande sandwich plat enfant ami|20|ste bri emm tom sal||Grillez les steaks, faites fondre l’emmental dessus et montez les burgers dans la brioche toastée.
+un hachis parmentier|viande plat four enfant|50|ste lai beu rap|pommes de terre, oignon|Faites une purée, couvrez-en la viande revenue avec l’oignon, puis gratinez vingt minutes.
+un steak sauce au poivre|viande plat|15|rum cre beu|poivre, frites|Saisissez la viande, réservez-la, puis faites la sauce dans la poêle avec crème et poivre.
+un bœuf sauté aux oignons|viande plat monde|20|rum riz hui|oignons, sauce soja|Émincez la viande, saisissez-la vivement avec les oignons, puis ajoutez la sauce soja.
+des boulettes à la tomate|viande plat enfant|30|ste tom oeu pat|chapelure, ail|Formez des boulettes, dorez-les, puis laissez mijoter quinze minutes dans la sauce tomate.
+des tomates farcies|viande plat four|50|tom ste riz oeu|oignon|Videz les tomates, farcissez-les de viande et de riz, puis cuisez trente-cinq minutes au four.
+des côtes de porc aux pommes|porc plat|25|por pom beu riz||Dorez les côtes de porc et cuisez-les bien. Faites fondre les pommes au beurre à côté.
+des côtes de porc à la moutarde|porc plat|20|por cre pat|moutarde|Cuisez bien les côtes, puis déglacez avec crème et moutarde.
+un couscous merguez rapide|viande plat monde ami|30|mer tom|semoule, courgettes, carottes, pois chiches|Mijotez les légumes et les tomates, grillez les merguez, puis servez sur la semoule.
+des merguez et ratatouille|viande plat|35|mer tom hui|courgettes, aubergine, poivron|Laissez compoter les légumes vingt-cinq minutes et servez avec les merguez grillées.
+des brochettes et salade fraîche|viande plat ami leger|20|bro sal tom bag||Grillez bien les brochettes en les tournant et servez avec la salade.
+des brochettes sauce yaourt citron|viande plat ami|20|bro yao cit riz|menthe|Grillez les brochettes et servez avec une sauce yaourt, citron et menthe.
+un filet de poisson au citron|poisson plat leger|20|cit beu riz|filets de cabillaud|Cuisez le poisson dix minutes au four avec beurre et citron, et servez avec le riz.
+un saumon au four et riz crémeux|poisson plat four|25|cit cre riz|pavés de saumon|Enfournez le saumon quinze minutes avec du citron. Servez avec le riz et un peu de crème.
+des crevettes sautées à l’ail|poisson plat|12|hui cit riz|crevettes, ail, persil|Saisissez les crevettes trois minutes avec l’ail, puis ajoutez citron et persil.
+des croquettes de thon|poisson plat enfant|20|oeu far hui sal|thon en boîte, pommes de terre|Mélangez purée, thon et œuf, formez des galettes et dorez-les à la poêle.
+une brandade express|poisson plat four|35|lai hui|morue ou cabillaud, pommes de terre, ail|Mélangez le poisson cuit et la purée avec l’ail et l’huile, puis gratinez dix minutes.
+une soupe à la tomate|soupe plat leger|25|tom cre bag|oignon, basilic|Faites revenir l’oignon, ajoutez les tomates et un peu d’eau, cuisez quinze minutes et mixez avec la crème.
+une soupe à l’oignon gratinée|soupe plat|45|bag com beu|oignons, bouillon|Caramélisez les oignons, ajoutez le bouillon, puis gratinez avec pain et comté.
+un velouté de céleri et pomme|soupe plat leger|30|cel pom cre|bouillon|Cuisez céleri et pommes dans le bouillon, puis mixez avec la crème.
+une soupe de lentilles corail|soupe plat monde leger|25|tom cit|lentilles corail, lait de coco, curry|Cuisez les lentilles avec tomates et curry, ajoutez le lait de coco et mixez.
+un velouté de légumes|soupe plat leger enfant|35|cre bag|carottes, poireau, pommes de terre|Cuisez les légumes vingt-cinq minutes, mixez et ajoutez la crème.
+une omelette au fromage|oeuf plat|10|oeu rap sal bag||Battez les œufs, cuisez trois minutes, ajoutez le fromage et pliez.
+une omelette aux champignons|oeuf plat|15|oeu beu sal|champignons|Poêlez les champignons, versez les œufs battus et laissez prendre doucement.
+une tortilla espagnole|oeuf plat monde ami|35|oeu hui|pommes de terre, oignon|Cuisez pommes de terre et oignon à l’huile, ajoutez les œufs et dorez les deux côtés.
+des œufs cocotte à la crème|oeuf plat four|15|oeu cre com bag||Mettez crème, comté et un œuf par ramequin, puis dix minutes au four.
+une shakshuka|oeuf plat monde|25|oeu tom bag|poivron, oignon, cumin|Mijotez tomates, poivron et épices, creusez des puits et cassez-y les œufs.
+une quiche aux légumes|four plat|45|oeu cre rap|pâte brisée, poireaux|Garnissez la pâte de poireaux fondus, versez œufs et crème, puis trente minutes au four.
+une tarte à la tomate et moutarde|four plat|40|tom rap|pâte brisée, moutarde|Étalez la moutarde sur la pâte, ajoutez fromage et tomates, puis trente minutes au four.
+un gratin dauphinois|four plat|70|cre lai rap|pommes de terre, ail|Disposez les pommes de terre en fines tranches, couvrez de lait et de crème, puis une heure au four.
+une tartiflette|four plat ami|60|cre|pommes de terre, reblochon, lardons, oignon|Mélangez pommes de terre cuites, lardons et oignon, posez le reblochon et gratinez vingt-cinq minutes.
+un gratin de courgettes|four plat leger|40|oeu cre rap|courgettes|Poêlez les courgettes, ajoutez œufs, crème et fromage, puis vingt-cinq minutes au four.
+une pizza maison|four plat enfant ami|30|tom rap jam oli|pâte à pizza|Étalez la pâte, garnissez et cuisez douze minutes à four très chaud.
+une soirée pizza sans cuisiner|four plat enfant ami|12|piz sal jus||Passez les pizzas dix minutes au four et ajoutez une salade.
+une quiche lorraine et salade|four plat|10|qui sal tom||Réchauffez la quiche au four et servez-la avec la salade.
+des croque-monsieur|sandwich plat enfant|15|cam jam emm beu||Beurrez le pain, garnissez de jambon et d’emmental, puis dorez à la poêle.
+des croque-madame|sandwich plat|18|cam jam emm oeu||Préparez des croque-monsieur et posez un œuf au plat dessus.
+des tartines tomate et comté|tartine sandwich plat|12|cam tom com||Garnissez le pain et gratinez huit minutes au four.
+des bruschettas à l’italienne|tartine sandwich plat ami|12|cam tom hui|mozzarella, basilic|Grillez le pain, ajoutez tomates en dés, mozzarella et basilic.
+des tartines avocat et œuf|tartine sandwich plat leger|12|cam oeu cit|avocat|Écrasez l’avocat avec le citron, étalez sur le pain grillé et posez un œuf.
+un sandwich jambon beurre|sandwich plat|5|bag jam beu|cornichons|Ouvrez la baguette, beurrez, ajoutez jambon et cornichons.
+un sandwich poulet crudités|sandwich plat leger|12|bag pou tom sal|moutarde|Grillez le poulet et garnissez la baguette avec les crudités.
+un pain garni chaud façon panini|sandwich plat enfant|12|bag jam emm tom||Garnissez la baguette et pressez-la dans une poêle chaude.
+des nouilles sautées aux légumes|monde plat|20|oeu hui|nouilles, carottes, sauce soja|Faites sauter les légumes, ajoutez les nouilles cuites, l’œuf et la sauce soja.
+un dhal de lentilles et riz|monde plat|30|riz tom|lentilles corail, lait de coco, curry|Mijotez les lentilles avec tomates, curry et lait de coco, puis servez sur le riz.
+des falafels et sauce yaourt|monde plat ami|25|yao cit sal tom|falafels ou pois chiches, cumin|Dorez les falafels et servez avec crudités et sauce yaourt citron.
+des légumes rôtis et chèvre|four plat leger|40|che hui|carottes, courgettes, pommes de terre|Rôtissez les légumes trente minutes, puis émiettez le chèvre dessus.
+des crêpes au sucre et citron|crepe dessert|30|far oeu lai suc cit||Mélangez farine et œufs, ajoutez le lait petit à petit, puis cuisez une minute par côté.
+des crêpes jambon fromage|crepe plat|30|far oeu lai jam rap||Faites les crêpes, garnissez-les de jambon et de fromage, puis repliez dans la poêle.
+des crêpes à la pâte à tartiner et banane|crepe dessert enfant|30|far oeu lai ban|pâte à tartiner|Faites les crêpes, garnissez de banane et de pâte à tartiner.
+des crêpes aux fraises et crème|crepe dessert|30|far oeu lai fra cre||Garnissez les crêpes de fraises et de crème fouettée.
+un gâteau au yaourt|gateau dessert enfant four|45|yao suc far oeu hui|levure|Un pot de yaourt, deux de sucre, trois de farine, trois œufs et un demi-pot d’huile. Trente-cinq minutes au four.
+un gâteau au chocolat fondant|gateau dessert enfant four|35|beu suc oeu far|chocolat noir|Fondez chocolat et beurre, ajoutez sucre, œufs et farine, puis vingt minutes au four.
+un moelleux aux pommes|gateau dessert four|50|pom far suc oeu beu|levure|Mélangez la pâte, ajoutez les pommes en morceaux et cuisez quarante minutes.
+un cake au citron|gateau dessert four|55|cit far suc oeu beu|levure|Ajoutez zeste et jus de citron à la pâte, puis quarante-cinq minutes au four.
+une tarte aux pommes|gateau dessert four|45|pom suc beu|pâte brisée|Disposez les pommes sur la pâte, sucrez, beurrez et cuisez trente-cinq minutes.
+une tarte aux fraises|gateau dessert|35|fra cre suc|pâte sablée|Cuisez la pâte à blanc, étalez la crème fouettée et posez les fraises.
+un clafoutis aux fraises|gateau dessert four|45|fra oeu lai suc far||Versez la pâte à clafoutis sur les fruits et cuisez trente-cinq minutes.
+un crumble aux pommes|gateau dessert four|40|pom far beu suc|cannelle|Émiettez farine, beurre et sucre sur les pommes, puis trente minutes au four.
+des cookies|gateau dessert enfant four|25|far beu suc oeu|pépites de chocolat|Formez des boules de pâte et cuisez dix à douze minutes.
+des madeleines|gateau dessert enfant four|30|far beu suc oeu cit|levure|Laissez reposer la pâte, puis cuisez dix minutes à four chaud.
+un quatre-quarts|gateau dessert four|55|far beu suc oeu|levure|Le même poids d’œufs, de sucre, de beurre et de farine, puis quarante-cinq minutes au four.
+un tiramisu aux fraises|verrine dessert ami|20|fra oeu suc|mascarpone, biscuits à la cuillère|Montez la crème, alternez avec biscuits et fraises, puis gardez au frais quatre heures. Prenez des œufs extra-frais.
+une mousse au chocolat|verrine dessert enfant|15|oeu suc|chocolat noir|Mélangez jaunes et chocolat fondu, ajoutez les blancs en neige, puis laissez au frais. Prenez des œufs extra-frais.
+des verrines yaourt et fruits|verrine dessert leger enfant|8|yao fra ban|miel, granola|Alternez yaourt, fruits et granola, puis un filet de miel.
+des fraises au fromage blanc|verrine dessert leger|5|fra fbl suc||Coupez les fraises, sucrez un peu et versez le fromage blanc.
+un riz au lait|verrine dessert enfant|40|riz lai suc|vanille|Cuisez le riz à feu doux dans le lait sucré et vanillé, en remuant souvent.
+une crème aux œufs|verrine dessert four|45|oeu lai suc|vanille|Mélangez œufs, sucre et lait chaud, puis cuisez au bain-marie.
+une salade de fruits|fruit dessert leger|10|pom ora ban cit||Coupez les fruits, arrosez de citron et gardez au frais.
+des bananes poêlées à la crème|fruit dessert|10|ban beu suc cre||Dorez les bananes au beurre et au sucre, puis ajoutez la crème.
+des pommes au four|fruit dessert four leger|35|pom beu suc|cannelle|Évidez les pommes, garnissez de beurre et sucre, puis trente minutes au four.
+des oranges à la cannelle|fruit dessert leger|8|ora|cannelle, miel|Coupez les oranges en rondelles, ajoutez miel et cannelle.
+du pain perdu|gateau dessert matin enfant|15|bri oeu lai suc beu||Trempez la brioche dans œufs, lait et sucre, puis dorez-la au beurre.
+des gaufres maison|gateau dessert enfant|30|far oeu lai suc beu|levure|Préparez la pâte, laissez-la reposer, puis cuisez au gaufrier.
+des pancakes|matin dessert enfant|20|far oeu lai suc|levure, sirop d’érable|Versez de petites louches de pâte et retournez quand des bulles apparaissent.
+un petit déjeuner viennoiseries|matin|5|cro jus caf ora||Réchauffez les croissants trois minutes et pressez les oranges.
+un petit déjeuner tartines|matin leger|5|bag beu yao fra|confiture|Grillez la baguette, tartinez et servez avec yaourt et fraises.
+un bol de fruits et céréales|matin leger enfant|5|yao ban fra|flocons d’avoine, miel|Mélangez yaourt, céréales et fruits.
+des œufs brouillés et pain grillé|matin oeuf|10|oeu beu cam jus||Cuisez les œufs à feu très doux avec le beurre et servez sur le pain.
+un brunch complet|matin ami|25|oeu jam com cam jus bri||Œufs brouillés, jambon, comté, pain grillé et brioche : posez tout au milieu.
+une brioche façon goûter|matin dessert enfant|5|bri pch lai|chocolat en poudre|Toastez la brioche et servez avec un chocolat chaud.
+un apéro croustillant|apero ami|5|chi tar bag oli||Tranchez la baguette, tartinez et posez tout sur la table.
+une planche charcuterie et fromages|apero ami|10|sau com che cam oli|cornichons|Coupez saucisson et fromages, ajoutez pain, olives et cornichons.
+des toasts chèvre et miel|apero ami|12|bag che|miel, noix|Garnissez la baguette de chèvre et de miel, puis cinq minutes au four.
+un guacamole et chips|apero ami monde|10|chi cit tom|avocats, oignon, coriandre|Écrasez les avocats avec le citron, ajoutez tomate et oignon.
+un houmous maison|apero ami monde leger|10|cit hui bag|pois chiches, tahini, ail|Mixez pois chiches, tahini, citron et huile, puis servez avec du pain.
+un tzatziki|apero ami leger monde|10|yao cit bag|concombre, ail, menthe|Râpez le concombre, essorez-le et mélangez au yaourt.
+un cake jambon olives|apero ami four|55|far oeu lai jam oli rap|levure|Mélangez tout et cuisez quarante-cinq minutes au four.
+des feuilletés au fromage|apero ami four enfant|25|emm oeu|pâte feuilletée|Coupez la pâte en bandes, couvrez de fromage, torsadez et cuisez quinze minutes.
+des brochettes chorizo fromage|apero ami|8|czo des oli||Piquez chorizo, dé de fromage et olive.
+une tapenade maison|apero ami|8|oli hui cit bag|câpres, ail|Mixez olives, câpres et ail avec l’huile.
+des rillettes de thon|apero ami poisson|8|cit crk|thon en boîte, fromage frais|Mélangez thon, fromage frais et citron, puis servez sur les crackers.
+un smoothie fraise banane|boisson leger enfant|5|fra ban lai yao||Mixez tout et servez bien frais.
+un lait frappé à la banane|boisson enfant|5|ban lai suc||Mixez banane, lait et un peu de sucre.
+une citronnade maison|boisson leger ami|8|cit suc eau|menthe|Pressez les citrons, ajoutez sucre et eau fraîche, puis la menthe.
+un cocktail d’oranges sans alcool|boisson ami|5|ora jus fra eau||Mixez les fraises, ajoutez jus et eau bien frais.
+un bouquet à offrir|fleur|0|@fleurs0||Choisissez aussi des lys, des tournesols ou des roses roses au rayon fleurs.
+une orchidée pour la maison|fleur|0|@fleurs5||Un arrosage par semaine suffit.
+le nécessaire pour le ménage|menage|0|@maison1 @maison2 @maison3 @maison4||Tout est au rayon produits d’entretien.
+le nécessaire pour la lessive|menage|0|@maison0||C’est au rayon produits d’entretien.
+le kit salle de bain|hygiene|0|@hygiene0 @hygiene1 @hygiene2 @hygiene3||Tout est au rayon hygiène.`.split('\n').map(l=>{const[n,t,m,i,x,s]=l.split('|'),g=i.split(' ').filter(Boolean).map(k=>k[0]==='@'?[k.slice(1),99]:ING[k]),r=[n,t.split(' '),+m,g,s,x];r.nm=plat(n);r.tx=plat(n+' '+x+' '+g.map(([id])=>P[id].n).join(' '));if(!/jambon|saucisson|steak|rumsteck|porc|merguez|poulet|brochettes|chorizo|lardon|viande|boeuf|thon|saumon|cabillaud|morue|crevette|poisson|quiche lorraine/.test(r.tx))r[1].push('vege');if(/jambon|saucisson|porc|chorizo|lardon|quiche lorraine|charcuterie/.test(r.tx))r[1].push('porc');return r});
+const RAC=w=>w.length>3?w.replace(/[sx]$/,''):w,CONNU=new Set(REC.flatMap(r=>(r.tx).split(/[^a-z]+/).map(RAC)));
+const RAYONS=[['fruits? et legumes|rayon (?:des )?(?:fruit|legume)',/^fruits/],['boulangerie',/^boulangerie/],['laitier|cremerie',/^laitiers/],['charcuterie|rayon (?:du |des )?fromage',/^fromages/],['boucherie|rayon (?:de la )?viande',/^boucherie/],['epicerie|rayon (?:du )?(?:sucre|pates|riz)',/^epicerie/],['rayon (?:de l |des )?aperitif',/^aperitif/]];
+let M={p:0,b:0,vus:[],fam:[],r:null,t:[],non:[],choix:[],perdu:0,v:0};
 const MOTS={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,quinze:15,vingt:20,trente:30,quarante:40,cinquante:50};
 const recPrix=(r,p)=>r[3].map(([id,n])=>({id,q:Math.max(1,Math.ceil(p/n))}));
-const tireur=l=>l[Math.floor(Math.random()*l.length)];
-const chef=t0=>{const mots=plat(t0).replace(/[’']/g,' '),a=mots.split(/[^a-z0-9]+/).map(w=>w in MOTS&&!['un','une'].includes(w)?MOTS[w]:w).join(' '),a1=mots.split(/[^a-z0-9]+/).map(w=>w in MOTS?MOTS[w]:w).join(' '),dit=r=>new RegExp(r).test(a),P2=()=>M.p||2;
- const fin=(texte,art=[])=>{M.perdu=0;return{texte,art}};
- let neuf=0,chg=0;const euro=a.match(/(\d+) (?:euro|eur\b)/)||t0.match(/(\d+)\s*€/),pers=a1.match(/(\d+) (?:pers|adult|enfant|convive|invite|gens|bouche)/)||a1.match(/(?:on est|nous sommes|on sera|pour|a) (\d+)(?! ?(?:euro|eur\b|minute|min\b|h))\b/),seul=a1.trim().match(/^(?:on est |nous sommes |pour |plutot )?(\d+)$/);
- if(euro){M.b=+euro[1];chg=1}
+const tireur=l=>l[Math.floor(Math.random()*l.length)],melange=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const VIDE=new Set('avec pour dans des les une aux sur veux voudrais voudrai aimerais faire fais fait recette recettes personnes personne euros euro petit petite plein plat plats rapide rapides vite idee idees quelque quelques chose choses autre autres maison frais fraiche fraiches complete complet repas manger mange ce soir midi demain matin apero aperitif dessert desserts sucre sucree sale salee trouve trouver propose proposer proposes donne moi nous vous envie besoin peux peut pouvez veut faut tout tous toute toutes truc trucs rayon rayons cuisine cuisiner simple facile bon bonne bien leger legere legers enfants enfant amis ami soiree gouter dejeuner diner invites minutes minute maximum environ juste plutot alors aussi mais pas non oui est sont cest que qui quoi comment combien ingredient ingredients cote avoir vraiment different differente differentes differents plusieurs encore changer change ca cela mon mes ton notre dit parle preparer prepare adulte adultes budget moins plus cher sans vegetarien vegetarienne vegetal chaud froid monde style genre type famille viande viandes poisson poissons pates soupe salade salades gateau gateaux boisson boire sandwich sandwichs tartine tartines crepe crepes verrine verrines allez bah ben euh voila merci bonjour salut infinity'.split(' '));
+const chef=t0=>{const net=plat(t0).replace(/[’'-]/g,' '),a=net.split(/[^a-z0-9]+/).map(w=>w in MOTS&&!['un','une'].includes(w)?MOTS[w]:w).join(' ').trim(),a1=net.split(/[^a-z0-9]+/).map(w=>w in MOTS?MOTS[w]:w).join(' ').trim(),dit=r=>new RegExp(r).test(a),P2=()=>M.p||2,a_=(r,x)=>r[1].includes(x);
+ const fin=(texte,art=[])=>{M.perdu=0;return{texte,art}};let neuf=0,chg=0;
+ const euro=a.match(/(\d+) (?:euro|eur\b)/)||t0.match(/(\d+)\s*€/),pers=a1.match(/(\d+) (?:pers|adult|enfant|convive|invite|gens|bouche)/)||a1.match(/(?:on est|nous sommes|on sera|pour|a) (\d+)(?! ?(?:euro|eur\b|minute|min\b|h))\b/),seul=a1.match(/^(?:on est |nous sommes |pour |plutot )?(\d+)$/);
+ if(euro){M.b=+euro[1];chg=1}if(dit('peu importe le (?:prix|budget)|pas de budget|sans budget')){M.b=0;chg=1}
  let np=pers&&(!euro||pers[1]!==euro[1]||/pers|adult|enfant/.test(pers[0]))?+pers[1]:seul?+seul[1]:0;const ad=a1.match(/(\d+) adult/),en=a1.match(/(\d+) enfant/);if(ad&&en)np=+ad[1]+Math.ceil(+en[1]/2);
  if(!np&&dit('amoureux|en couple'))np=2;if(!np&&dit('tout seul|toute seule|juste pour moi|que pour moi'))np=1;if(np){M.p=Math.min(30,Math.max(1,np));chg=1}
- if(dit('allerg|intoleran|sans gluten|sans lactose|coeliaque|diabet')){M.al=1;const L={gluten:'farine|pate|baguette|pain|croissant|brioche|pizza|quiche|biscuit|cracker|chouquette|tartinade',lait:'lait|beurre|creme|fromage|yaourt|emmental|comte|chevre|brioche|croissant|chocolat|pizza|quiche|chouquette|tartinade',oeuf:'oeuf|brioche|croissant|quiche|pizza|chouquette|biscuit|pate'},aj=x=>x.split('|').forEach(w=>M.non.includes(w)||M.non.push(w));
-  if(dit('gluten|coeliaque|\\bble\\b'))aj(L.gluten);if(dit('lactose|lait'))aj(L.lait);if(dit('oeuf'))aj(L.oeuf);
-  for(const m of a.matchAll(/allergi\w* (?:a|au|aux|a la|a l|a les) ([a-z]{4,})/g))aj(m[1].replace(/s$/,''));
+ const evite=x=>x.split('|').forEach(w=>{if(!M.non.includes(w)){M.non.push(w);neuf=1}});
+ if(dit('allerg|intoleran|sans gluten|sans lactose|coeliaque|diabet')){M.al=1;
+  if(dit('gluten|coeliaque|\\bble\\b'))evite('farine|pate|baguette|pain|croissant|brioche|pizza|quiche|biscuit|cracker|tartinade|semoule|tortilla|nouille|lasagne|chapelure|levure|granola|avoine|soja|falafel|bouillon');if(dit('lactose|lait'))evite('lait|beurre|creme|fromage|yaourt|emmental|comte|chevre|brioche|croissant|chocolat|pizza|quiche|tartinade|mascarpone|mozzarella|feta|reblochon|pesto|cesar|pate');if(dit('oeuf'))evite('oeuf|brioche|croissant|quiche|pizza|cesar|chapelure|biscuit|nouille|pate');
+  for(const m of a.matchAll(/allergi\w* (?:a|au|aux|a la|a l|a les) ([a-z]{4,})/g))evite(RAC(m[1]));if(dit('noix|fruits a coque|arachide|cacahuete'))evite('noix|amande|granola|pesto|chocolat|tartiner|biscuit');
   return fin('C’est noté, j’évite ce que je peux. Mais je ne peux pas garantir un produit : vérifiez toujours l’étiquette, ou demandez à un professionnel. Vous voulez plutôt salé ou sucré ?')}
- const env=(re,x)=>{if(dit(re)&&!M.non.includes(x)){M.non.push(x);neuf=1}};env('vegetar|vegetal|vegan|sans viande|pas de viande','viande');env('sans porc|pas de porc|halal|casher','porc');
- for(const m of a.matchAll(/(?:sans|pas de|pas d|aime pas(?: les| le| la| l)?|deteste(?: les| le| la| l)?) ([a-z]{4,})/g)){const w=m[1].replace(/s$/,'');if(!/viande|porc|gluten|lactose|idee|autre/.test(w)&&Object.values(P).some(p=>plat(p.n).includes(w))&&!M.non.includes(w)){M.non.push(w);neuf=1}}
- const ok=r=>!M.non.some(x=>r[1].split(' ').includes(x)||r[3].some(([id])=>plat(P[id].n).includes(x)));
- if(M.r&&dit('comment (?:on |je |tu |ca |faire|les faire|la faire|preparer|cuisiner)|prepar|etape|explique|la recette de ca')&&!dit('autre'))return fin('Pour '+avec(M.r[0])+', comptez '+M.r[2]+' minutes. '+M.r[4]);
- if(M.r&&dit('combien ca|quel prix|ca coute|ca fait combien|le total|trop cher|moins cher')&&!dit('trop cher|moins cher'))return fin('Pour '+P2()+', '+avec(M.r[0])+', ça fait '+eu(prix(recPrix(M.r,P2())))+'.');
- const ou=dit('ou (?:est|sont|se trouve|je trouve|trouver)|quel rayon')&&Object.values(P).find(p=>plat(p.n).split(/[^a-z]+/).some(w=>w.length>3&&a.includes(w.replace(/s$/,''))));if(ou)return fin(ou.n+' : c’est au rayon '+ou.r.nom+', à '+eu(ou.e)+'.');
- if(/^(?:bonjour|bonsoir|salut|coucou|hello)\b.{0,12}$/.test(a))return fin('Bonjour ! Plutôt salé, sucré, ou un apéro ? Et vous êtes combien ?');
+ if(dit('vegetar|vegetal|vegan|sans viande|pas de viande'))evite('!vege');if(dit('sans porc|pas de porc|halal|casher')){evite('!porc');if(dit('halal|casher'))M.ha=1}
+ const refus=new Set;for(const m of a.matchAll(/(?:sans|pas de|pas d|pas que des?|aime pas(?: les| le| la| l)?|deteste(?: les| le| la| l)?|marre des?|arrete(?: les| avec les)?) ([a-z]{3,})/g)){const w=RAC(m[1]);if(/^(viande|porc|gluten|lactose|idee|autre|budget)$/.test(w))continue;refus.add(w);const gr={fromage:'fromage|comte|emmental|chevre|mozzarella|feta|reblochon|mascarpone|pesto|cesar',poisson:'poisson|thon|saumon|cabillaud|morue|crevette'}[w];if(gr)evite(gr);else if(CONNU.has(w)||w==='crepe')evite(w)}
+ const ok=r=>M.non.every(x=>x==='!vege'?a_(r,'vege'):x==='!porc'?!a_(r,'porc')&&!r.tx.includes('brochettes'):!r.tx.split(/[^a-z]+/).map(RAC).includes(x));
+ const rep=/^(?:repart|recommence|on recommence|oublie tout|nouvelle recherche)/.test(a);if(rep){M={...M,b:0,t:[],non:M.al?M.non:[],r:null,choix:[],v:0};return fin('D’accord, on repart de zéro. Qu’est-ce qui vous ferait plaisir ?')}
+ if(M.r&&dit('comment (?:on |je |tu |ca |faire|les faire|la faire|preparer|cuisiner)|les etapes|explique|la recette de ca|donne la recette$')&&!dit('autre'))return fin('Pour '+M.r[0]+(M.r[2]?', comptez '+M.r[2]+' minutes. ':'. ')+M.r[4]);
+ if(M.r&&dit('combien ca|quel prix|ca coute|ca fait combien|le total'))return fin('Pour '+P2()+', '+M.r[0]+', ça fait '+eu(prix(recPrix(M.r,P2())))+'.');
+ const ou=dit('ou (?:est|sont|se trouve|je trouve|trouver)|quel rayon')&&Object.values(P).find(p=>plat(p.n).split(/[^a-z]+/).some(w=>w.length>3&&a.split(' ').map(RAC).includes(RAC(w))));if(ou)return fin(ou.n+' : c’est au rayon '+ou.r.nom+', à '+eu(ou.e)+'.');
+ if(/^(?:bonjour|bonsoir|salut|coucou|hello)\b.{0,12}$/.test(a))return fin('Bonjour ! Plutôt une salade, un plat chaud, un apéro ou un dessert ? Et vous êtes combien ?');
  if(/^merci\b.{0,12}$/.test(a))return fin('Avec plaisir. Vous voulez une autre idée, ou un dessert pour finir ?');
- const T=[];const tag=(re,x)=>{if(dit(re))T.push(x)};tag('crepe','crepe');tag('dessert|gouter','dessert');if(!T.length)tag('sucre\\b|sucree','sucre');tag('sale\\b|salee','sale');tag('petit dej|matin|brunch','matin');tag('apero|aperitif','apero');tag('leger|ligne|equilibr|healthy','leger');tag('enfant|gamin|petits\\b','enfant');tag('amis|copains|copines|invites|recevoir','ami');tag('au four|gratin','four');
- if(dit('diner|dejeuner|repas|manger ce soir|plat\\b|souper')&&!dit('petit dej'))T.push('plat');
- const vite=dit('rapide|vite|presse|pas le temps|minute'),mn=+(a.match(/(\d+) (?:minute|min\b)/)||[])[1]||20;
  const nr=a.match(/premier|deuxieme|second|troisieme|derniere?\b/);if(M.choix.length&&nr){const i={premier:0,deuxieme:1,second:1,troisieme:2}[nr[0]]??M.choix.length-1;if(M.choix[i])return servir(M.choix[i],fin)}
- const autre=dit('autre|different|change|encore|pas ca|toujours (?:la meme|pareil)|deja|varie|nouvelle')||/^non\b/.test(a)||dit('trop cher|moins cher');
- const vide=new Set('avec pour dans veux voudrais faire recette recettes personnes personne euros petit plein idee idees quelque chose autre autres maison frais fraiche fraiches salade fromage soiree complete'.split(' ')),cles=a.split(' ').filter(w=>w.length>3&&!vide.has(w)&&!MOTS[w]).map(w=>w.replace(/s$/,''));
- const note=r=>{const n=plat(r[0]),i=r[3].map(([id])=>plat(P[id].n)).join(' ');return cles.reduce((s,w)=>s+(!M.non.some(x=>x===w)?(n.includes(w)?3:i.includes(w)?2:0):0),0)+(dit('salade')&&n.includes('salade')?2:0)+(dit('fromage')&&(n+i).includes('fromage')?1:0)};
- const nom=REC.some(r=>ok(r)&&note(r)>=2);if(T.length)M.t=T;else if(nom)M.t=[];if(vite){M.v=mn}else if(T.length||nom)M.v=0;
- if(chg&&M.r&&!T.length&&!nom&&!autre&&!neuf&&!vite)return servir(M.r,fin,1);
- if(!T.length&&!nom&&!autre&&!neuf&&!vite&&!chg&&!dit('recette|idee|propose|conseil|faim|manger|cuisin|mange|surpren|importe|sais pas|oui')){return++M.perdu>1?{texte:'Je n’ai pas bien compris. Vous pouvez dire par exemple : un plat rapide avec du poulet, pour quatre.',art:[]}:{texte:'Dites-m’en un peu plus : plutôt salé ou sucré ? Rapide, ou pour recevoir du monde ?',art:[]}}
- let l=REC.filter(r=>ok(r)&&M.t.every(x=>r[1].split(' ').includes(x))&&(!M.v||r[2]<=M.v));M.pas=0;if(!l.length){M.pas=1;const c=r=>M.t.filter(x=>r[1].split(' ').includes(x)).length+(M.t.includes('plat')&&r[1].includes('plat')?2:0),g=REC.filter(ok),m=Math.max(0,...g.map(c));l=m?g.filter(r=>c(r)===m):[]}if(!l.length)l=REC.filter(ok);if(!l.length){M.non=[];return fin('Avec tout ce que vous évitez, je n’ai plus d’idée. On repart de zéro : qu’est-ce qui vous ferait plaisir ?')}
- if(nom&&!M.t.length||nom&&T.length){const m=Math.max(...l.map(note));if(m>=2)l=l.filter(r=>note(r)===m)}
- if(!T.length&&!nom&&!M.t.length&&!vite)l=l.filter(r=>r[1].includes('plat'))||l;
- if(dit('trop cher|moins cher')&&M.r){const c=prix(recPrix(M.r,P2())),x=l.filter(r=>prix(recPrix(r,P2()))<c);if(x.length)l=x}
- let serre='';if(M.b){const x=l.filter(r=>prix(recPrix(r,P2()))<=M.b);if(x.length)l=x;else{l=[l.reduce((u,v)=>prix(recPrix(u,P2()))<=prix(recPrix(v,P2()))?u:v)];serre=1}}
- let f=l.filter(r=>!M.vus.includes(r[0]));if(!f.length){M.vus=M.vus.filter(n=>!l.some(r=>r[0]===n)||n===M.r?.[0]);f=l.filter(r=>!M.vus.includes(r[0]));if(!f.length)f=l}
- if(dit('des recettes|plein de|plusieurs|des idees|quelles recettes|quoi comme|choix')){const g=REC.filter(r=>ok(r)&&(M.t.length?M.t.some(x=>r[1].split(' ').includes(x)):r[1].includes('plat'))&&!f.includes(r)&&(!M.b||prix(recPrix(r,P2()))<=M.b));f=[...f,...g.sort(()=>Math.random()-.5).slice(0,Math.max(0,3-f.length))]}
- if(dit('des recettes|plein de|plusieurs|des idees|quelles recettes|quoi comme|choix')&&f.length>1){const c=[...f].sort(()=>Math.random()-.5).slice(0,3);M.choix=c;c.forEach(r=>M.vus.push(r[0]));return fin('J’ai '+c.length+' idées : '+c.map((r,i)=>['un','deux','trois'][i]+', '+avec(r[0])+', '+r[2]+' minutes').join(' ; ')+'. Laquelle vous tente : la première, la deuxième'+(c.length>2?' ou la troisième':'')+' ?')}
- return servir(tireur(f),fin,0,serre)};
-const DES={riz:'du',pain:'du',rumsteck:'du',gratin:'un','croque-monsieur':'un',steak:'un',gateau:'un',petit:'un',brunch:'un',apero:'un',omelette:'une',salade:'une',quiche:'une',soiree:'une',tarte:'une',planche:'une'},avec=n=>(DES[plat(n.split(/[ ,]/)[0])]||'des')+' '+n;
-const servir=(r,fin,maj=0,serre='')=>{const p=M.p||2,l=recPrix(r,p),t=prix(l);M.r=r;M.choix=[];if(!M.vus.includes(r[0]))M.vus.push(r[0]);
- const qui=p>1?p+' personnes':'une personne',de=maj?tireur(['D’accord, pour ','C’est noté, pour ']):tireur(['Je vous propose ','Et pourquoi pas ','J’ai une idée : ','Ce soir, ça pourrait être ']);
- let x=maj?`${de}${qui} : ${avec(r[0])}, ça fait ${eu(t)}.`:`${de}${avec(r[0])}, pour ${qui}. C’est prêt en ${r[2]} minutes, pour ${eu(t)}.`;x=x.replace('Et pourquoi pas '+avec(r[0])+', pour '+qui+'.','Et pourquoi pas '+avec(r[0])+', pour '+qui+' ?');
- if(M.pas&&!maj){x='Je n’ai pas exactement ça avec ce que vous évitez. '+x;M.pas=0}
+ /* ce qu'on demande : un moment (gardé en mémoire) et une famille de plat (seulement pour cette phrase) */
+ const T=[],F=[],plus=[],tag=(L,re,x)=>{if(dit(re)&&!refus.has(x))L.push(x)};
+ tag(T,'dessert|gouter|sucree?\\b(?! et sale)|patisserie','dessert');if(T.length&&dit('rayon (?:du )?sucre'))T.pop();tag(T,'petit dej|matin\\b|brunch','matin');tag(T,'apero|aperitif','apero');tag(T,'boisson|a boire|smoothie|cocktail','boisson');tag(T,'leger|ligne|equilibr|healthy','leger');tag(T,'\\benfants?\\b(?<!\\d enfants?)|gamin','enfant');tag(T,'\\bamis?\\b|copains|copines|invites|recevoir','ami');
+ if(dit('diner|dejeuner|repas|manger ce soir|\\bplat\\b|souper|cuisiner|ce soir|salee?\\b')&&!dit('petit dej')&&!T.some(x=>['dessert','matin','apero','boisson'].includes(x)))T.push('plat');
+ const sf=dit('salades? de fruit');if(sf)plus.push('salade');if(!sf)tag(F,'salades?\\b','salade');tag(F,'crepe','crepe');tag(F,'\\bpates\\b(?! a (?:tartiner|crepe|pizza))|spaghetti|tagliatelle|macaroni','pates');tag(F,'soupe|veloute','soupe');tag(F,'gateau|patisserie','gateau');tag(F,'poisson','poisson');tag(F,'sandwich','sandwich');tag(F,'tartine','tartine');tag(F,'verrine','verrine');tag(F,'exotique|du monde|asiatique|mexicain|voyage','monde');tag(F,'bouquet|des fleurs|cadeau','fleur');tag(F,'menage|entretien|nettoy|lessive','menage');tag(F,'hygiene|salle de bain|toilette','hygiene');tag(F,'\\bau four\\b|gratin','four');if(F.includes('salade')&&F.length>1){for(const x of F.splice(0))if(x!=='salade')plus.push(x.replace('pates','pate'));F.push('salade')}const chair=dit('viande')&&!M.non.includes('!vege');
+ const ray=RAYONS.find(([re])=>dit(re));
+ const mn=+(a.match(/(\d+) (?:minute|min\b)/)||[])[1],vite=dit('rapide|vite|presse|pas le temps|minute');
+ const autre=dit('\\bautres?\\b|different|change|encore|pas ca|toujours|deja|varie|nouvelle|arrete')||/^non\b/.test(a)||dit('trop cher|moins cher')||refus.size>0;
+ const cles=[...new Set(a.split(' ').filter(w=>w.length>2&&!/^\d/.test(w)&&!VIDE.has(w)&&!(w in MOTS)).map(RAC))].filter(w=>!refus.has(w)&&!/^(vegetar|vegeta|allerg|halal|casher|porc$)/.test(w)),sus=[...cles.filter(w=>CONNU.has(w)),...plus],inconnu=cles.filter(w=>!CONNU.has(w)&&w.length>3);
+ const jetons=r=>r.jt||(r.jt=[r.nm.split(/[^a-z]+/).map(RAC),r.tx.split(/[^a-z]+/).map(RAC)]),note=r=>sus.reduce((s,w)=>s+(jetons(r)[0].includes(w)?4:jetons(r)[1].includes(w)?2:0),0);
+ const dem=F.length||sus.length||ray||chair,moment=T.filter(x=>['dessert','matin','apero','boisson','plat'].includes(x));
+ if(T.length)M.t=[...T,...(moment.length?[]:M.t.filter(x=>['dessert','matin','apero','boisson','plat'].includes(x)))];else if(dem)M.t=F.some(x=>x==='gateau'||x==='verrine')||sf?['dessert']:[];
+ if(vite)M.v=mn||20;else if(T.length||dem)M.v=0;
+ if(chg&&M.r&&!T.length&&!dem&&!autre&&!neuf&&!vite)return servir(M.r,fin,1);
+ const liste=dit('des recettes|plein|plusieurs|des idees|quelles recettes|quoi comme|du choix|trucs');
+ if(!T.length&&!dem&&!autre&&!neuf&&!vite&&!chg&&!liste&&!dit('recette|idee|propose|conseil|faim|manger|cuisin|mange|surpren|importe|sais pas|oui|trouve')){if(inconnu.length&&dit('veux|voudrai|aimerai|fais|envie|recette'))return inventer(inconnu);return{texte:++M.perdu>1?'Je n’ai pas bien compris. Vous pouvez dire par exemple : une salade, un plat rapide avec du poulet, ou un gâteau pour quatre.':'Dites-m’en un peu plus : une salade, des pâtes, une viande, un apéro, un dessert ?',art:[]}}
+ const nonfood=['fleur','menage','hygiene'],special=F.some(x=>nonfood.includes(x));
+ let l=REC.filter(r=>ok(r)&&(special?F.some(x=>a_(r,x)):!nonfood.includes(r[1][0]))),intro='';
+ const garde=(f,msg)=>{const x=l.filter(f);if(x.length){l=x;return 1}if(msg&&!intro)intro=msg;return 0};
+ if(!special){
+  if(F.length)garde(r=>F.every(x=>x==='sandwich'||x==='tartine'||x==='four'||x==='monde'||x==='poisson'?a_(r,x):r[1][0]===x),'Je n’ai pas exactement ça, mais j’ai autre chose. ')||garde(r=>F.some(x=>a_(r,x)));
+  if(chair)garde(r=>['viande','porc','poulet'].includes(r[1][0]));if(ray)garde(r=>r[3].some(([id])=>ray[1].test(id)));
+  if(sus.length){const m=Math.max(...l.map(note));if(m>0){const x=l.filter(r=>note(r)===m);l=x;if(sus.length>1&&m<sus.length*2)intro=intro||'Je n’ai pas tout ça réuni, mais voici ce qui s’en rapproche. '}else intro=intro||'Je n’ai pas cette association dans mon carnet. '}
+  else if(inconnu.length&&!T.length&&!F.length&&dit('veux|voudrai|aimerai|fais|envie|recette')&&!autre)return inventer(inconnu);
+  if(!F.includes('crepe')&&!sus.length)garde(r=>r[1][0]!=='crepe');
+  const base=M.t.length?M.t:dem?[]:['plat'];if(base.length)garde(r=>base.every(x=>a_(r,x)))||garde(r=>a_(r,base[0]));
+  if(M.v)garde(r=>r[2]<=M.v)}
+ if(!l.length){return fin('Avec tout ce que vous évitez, je n’ai plus d’idée. Dites « on recommence » et on repart de zéro.')}
+ if(dit('trop cher|moins cher')&&M.r){const c=prix(recPrix(M.r,P2()));garde(r=>prix(recPrix(r,P2()))<c)}
+ if(M.b&&!garde(r=>prix(recPrix(r,P2()))<=M.b))l=[l.reduce((u,v)=>prix(recPrix(u,P2()))<=prix(recPrix(v,P2()))?u:v)];
+ const large=l;l=l.filter(r=>!M.vus.includes(r[0]));if(!l.length){M.vus=M.vus.filter(n=>!large.some(r=>r[0]===n)||n===M.r?.[0]);l=large.filter(r=>!M.vus.includes(r[0]));if(!l.length)l=large;else if(large.length<4&&(F.length||sus.length)&&!intro)intro='J’ai fait le tour de ce style, je reviens sur une idée. '}
+ if(!F.length)for(let k=Math.min(4,M.fam.length);k>0;k--){const x=l.filter(r=>!M.fam.slice(-k).includes(r[1][0]));if(x.length){l=x;break}}
+ if(liste&&l.length>1){const c=[];for(const r of melange(l))if(!c.some(q=>q[1][0]===r[1][0])&&c.length<3)c.push(r);for(const r of melange(l))if(c.length<3&&!c.includes(r))c.push(r);M.choix=c;c.forEach(r=>M.vus.push(r[0]));return fin(intro+'J’ai '+c.length+' idées : '+c.map((r,i)=>['un','deux','trois'][i]+', '+r[0]+', '+r[2]+' minutes').join(' ; ')+'. Laquelle vous tente : la première, la deuxième'+(c.length>2?' ou la troisième':'')+' ?')}
+ return servir(tireur(l),fin,0,intro)};
+const inventer=w=>{const l=melange(REC.filter(r=>r[1].includes('plat')&&r[1][0]!=='crepe')).filter((r,i,t)=>t.findIndex(q=>q[1][0]===r[1][0])===i).filter(r=>M.non.every(x=>x[0]==='!'?(x==='!vege'?r[1].includes('vege'):!r[1].includes('porc')):!r.tx.includes(x))).slice(0,3);M.choix=l;M.perdu=0;return{texte:'Je n’ai pas « '+w.slice(0,3).join(' ')+' » dans mon carnet. Mais j’ai '+l.map(r=>r[0]).join(', ')+'. Laquelle vous tente : la première, la deuxième ou la troisième ?',art:[]}};
+const servir=(r,fin,maj=0,intro='')=>{const p=M.p||2,l=recPrix(r,p),t=prix(l),obj=!r[2];M.r=r;M.choix=[];if(!M.vus.includes(r[0]))M.vus.push(r[0]);if(!maj)M.fam.push(r[1][0]);
+ if(obj)return fin(intro+tireur(['Je vous propose ','J’ai trouvé '])+r[0]+', pour '+eu(t)+'. '+r[4]+' Je mets tout dans votre sac ?',l);
+ const qui=p>1?p+' personnes':'une personne',q=!maj&&Math.random()<.25;let x=intro+(maj?tireur(['D’accord, pour ','C’est noté, pour '])+qui+' : '+r[0]+', ça fait '+eu(t)+'.':(q?'Et pourquoi pas ':tireur(['Je vous propose ','J’ai une idée : ','Ça vous dirait ? Je pense à ']))+r[0]+', pour '+qui+(q?' ? ':'. ')+'C’est prêt en '+r[2]+' minutes, pour '+eu(t)+'.');
+ if(r[5]&&!maj)x+=' À prévoir en plus : '+r[5]+'.';
  if(M.b&&t>M.b)x+=` C’est un peu au-dessus de vos ${M.b} €, mais c’est le moins cher dans ce style.`;
- if(M.al)x+=' Vérifiez bien les étiquettes pour l’allergie.';
+ if(M.al)x+=' Vérifiez bien les étiquettes pour l’allergie.';if(M.ha)x+=' Pour le halal ou le casher, vérifiez la certification sur l’emballage.';
  x+=' '+(M.p?tireur(['Ça vous va, ou je cherche autre chose ?','Je vous explique la recette, ou vous préférez autre chose ?','Je mets tout dans votre sac ?']):'Vous êtes combien à manger ?');return fin(x,l)};
 const demander=async t=>{t=t.trim();if(!t||occupe)return;occupe=true;$('#q').value='';$('#pu')?.remove();bulle(t,1);const b=bulle('Infinity réfléchit…');$('.esp #ev')?.setAttribute('dur','1.200s');
  let r;try{if(!sample)throw{code:'not_granted'};const j=await sample.json([{role:'user',content:REGLE()},...tours.slice(-6),{role:'user',content:t}],{cache:false});
