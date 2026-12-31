@@ -6,7 +6,8 @@
 <meta property="og:title" content="Infinity Shopp, l’appli du futur">
 <meta property="og:description" content="Visitez le magasin, regardez les films, remplissez votre sac.">
 <meta property="og:image" content="https://raw.githack.com/Pringlesk14/PIRAUX-Kelly/infinity-shopp-futur/apercu.jpg">
-<link rel="icon" href="img/icone.png">
+<link rel="icon" href="img/icone.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-apple.png">
+<meta name="theme-color" content="#120c09"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Infinity Shopp">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500&family=Figtree:wght@400;600;700&display=swap">
 <style>
@@ -388,4 +389,24 @@ hot?.ready?hot.ready(start):start(hot?.data);
 if(self.claude?.use){self.claude.use('sample').then(s=>sample=s).catch(()=>{});
  self.claude.use('dictation').then(d=>{if(!d)return;dict=d;$('#mic').hidden=false;let av='';d.onState(({state})=>{$('#mic').classList.toggle('on',state==='listening');if(state==='listening')av=$('#q').value});d.onPartial(({text})=>$('#q').value=(av+' '+text).trim());d.onFinal(({text})=>{av=(av+' '+text).trim();$('#q').value=av})}).catch(()=>{})}
 }
-</script></body></html>
+</script>
+<style>
+#ins{position:fixed;inset:0;z-index:99999;background:#000;display:grid;align-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;overflow-y:auto}
+#ins img{width:150px;border-radius:34px;box-shadow:0 0 0 1px #f4c66a66,0 0 50px #f4c66a33}#ins .b,#ins p,#ins ol{width:100%;max-width:360px}
+#ins ol{margin:0;padding:18px 18px 18px 40px;border-radius:22px;background:var(--v2);text-align:left;display:grid;gap:10px}
+</style>
+<div id="ins" role="dialog" aria-modal="true" aria-labelledby="inst" hidden><img src="img/app-512.png" alt=""><h2 id="inst">Installez Infinity Shopp</h2><p class="d" id="insd">L’icône se pose sur votre téléphone et l’appli s’ouvre en plein écran.</p><ol id="inse" hidden></ol><button class="b" id="insb">Installer l’appli</button><button class="b v" id="insn">Regarder sans installer</button></div>
+<script>
+(()=>{const $=i=>document.getElementById(i),ouverte=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+if(/githack/.test(location.hostname))return;
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(ouverte)return;
+let inv;const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const etapes=()=>{$('inse').innerHTML=(ios?['Touchez le bouton Partager du navigateur (un carré avec une flèche).','Choisissez « Sur l’écran d’accueil ».','Touchez « Ajouter ».']:['Ouvrez cette page dans Chrome.','Touchez les trois points en haut à droite.','Choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».']).map(t=>'<li>'+t+'</li>').join('');$('inse').hidden=false;$('insb').hidden=true};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();inv=e;$('inse').hidden=true;$('insb').hidden=false});
+addEventListener('appinstalled',()=>{$('ins').hidden=false;$('inst').textContent='C’est installé';$('insd').textContent='Fermez cette page et ouvrez Infinity Shopp depuis son icône.';$('insb').hidden=true;$('inse').hidden=true});
+$('insb').onclick=async()=>{if(!inv)return etapes();const i=inv;inv=null;i.prompt();await i.userChoice};
+$('insn').onclick=()=>{$('ins').hidden=true};
+$('ins').hidden=false;if(ios)etapes()})();
+</script>
+</body></html>
