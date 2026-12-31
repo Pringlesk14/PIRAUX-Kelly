@@ -5,7 +5,6 @@
 <meta name="description" content="Maquette de l’appli Infinity Shopp, la supérette autonome ouverte 24h/24.">
 <meta property="og:title" content="Infinity Shopp, l’appli du futur">
 <meta property="og:description" content="Visitez le magasin, regardez les films, remplissez votre sac.">
-<meta property="og:image" content="https://raw.githack.com/Pringlesk14/PIRAUX-Kelly/infinity-shopp-futur/apercu.jpg">
 <link rel="icon" href="img/icone.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/app-apple.png">
 <meta name="theme-color" content="#120c09"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Infinity Shopp">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -67,9 +66,13 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .bu{max-width:88%;padding:12px 16px;border-radius:20px;background:var(--v2);justify-self:start;white-space:pre-line;overflow-wrap:anywhere}.bu.m{justify-self:end;background:var(--or);color:var(--e);font-weight:600}
 .pn{background:#fff8ea;color:var(--e);border-radius:22px;padding:16px;display:grid;gap:4px}.lg{display:flex;align-items:center;gap:11px;min-height:56px}.lg span{flex:1;font-weight:600;line-height:1.25}.lg .th{flex:none}.lg small{display:block;font-weight:400;opacity:.8;font-size:14px}
 .pu{display:flex;flex-wrap:wrap;gap:8px}.pu button{min-height:44px;padding:8px 16px;border-radius:22px;background:var(--v2);text-align:left;font-weight:600}
+#vx{display:none;gap:8px;justify-items:center;padding:14px 18px 18px;background:var(--v2);border-radius:28px 28px 0 0;text-align:center}#ia.vocal #vx{display:grid}#ia.vocal #fq{display:none}
+#vo{width:150px;height:84px}#vo svg{width:100%;height:100%;overflow:visible}#vo path{fill:none;stroke-linecap:round}#vo .f{stroke:#5b3d25;stroke-width:22}#vo .o{stroke:var(--or);stroke-width:9}#vo .l{stroke:#fff;stroke-width:12;stroke-dasharray:.14 .86;opacity:0}
+#vx[data-e=ecoute] .f{stroke:var(--ro);animation:resp 1.3s ease-in-out infinite}#vx[data-e=pense] .l{opacity:1;animation:lum 1s linear infinite}#vx[data-e=parle] .o{animation:voix .42s ease-in-out infinite alternate}#vx[data-e=parle] .f{stroke:#a3131a}
+@keyframes resp{50%{stroke-width:36}}@keyframes voix{to{stroke-width:24}}#vt1{font:500 17px Unbounded,sans-serif;color:var(--or)}#vt2{min-height:24px;max-height:72px;overflow-y:auto}#vx .b{max-width:300px;background:var(--e)}
 #fq{display:flex;gap:8px;padding:10px 14px 14px}#fq input{flex:1;height:52px;border:0;border-radius:26px;background:var(--v2);padding:0 20px;font-size:16px}#fq button{width:52px;height:52px;border-radius:50%;background:var(--or);color:var(--e);display:grid;place-items:center;flex:none}#fq .mi{background:var(--v2);color:var(--or)}#fq .mi.on{background:var(--ro);color:#fff}
 </style>
-<section class="ec" id="ia"><div id="fil"></div><form id="fq"><input id="q" maxlength="300" placeholder="Dites-le à Infinity" aria-label="Votre demande" autocomplete="off"><button type="button" class="mi" id="mic" hidden aria-label="Parler"><svg class="i"><use href="#i-mic"/></svg></button><button aria-label="Envoyer"><svg class="i"><use href="#i-env"/></svg></button></form></section>
+<section class="ec" id="ia"><div id="fil"></div><div id="vx" data-e="pause"><button id="vo" aria-label="Parler ou interrompre Infinity"></button><p id="vt1" role="status"></p><p id="vt2" class="d"></p><button class="b v" id="vfin">Arrêter la conversation</button></div><form id="fq"><input id="q" maxlength="300" placeholder="Dites-le à Infinity" aria-label="Votre demande" autocomplete="off"><button type="button" class="mi" id="mic" hidden aria-label="Parler"><svg class="i"><use href="#i-mic"/></svg></button><button aria-label="Envoyer"><svg class="i"><use href="#i-env"/></svg></button></form></section>
 
 <style>
 .qt{display:flex;align-items:center}.qt button{width:42px;height:44px;font-size:21px}.qt b{min-width:20px;text-align:center}
@@ -102,11 +105,12 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 <style>
 .bg{background:#fff8ea;color:var(--e);border-radius:26px;padding:18px;margin-top:16px;color-scheme:light}.bg .n{font:500 50px/1 Unbounded,sans-serif;text-align:center;color:#a3131a}.bg input{width:100%;height:44px;accent-color:var(--ro);margin:8px 0 2px}
 .vit{display:flex;gap:8px;overflow-x:auto;margin:0 -18px;padding:10px 18px 2px;scrollbar-width:none}.vit button{flex:none;min-height:46px;padding:0 17px;border-radius:23px;background:var(--v2);font-weight:700}.vit [aria-pressed=true]{background:var(--or);color:var(--e)}
-.pers{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:10px;border-top:1px solid #dfcba8;font-weight:600}.reste{display:flex;justify-content:space-between;gap:10px;margin:18px 0 8px;font-weight:700}
+.qui{background:var(--v2);border-radius:26px;padding:18px;margin:12px 0 6px}.qui p{color:var(--d);margin-top:12px}.pers{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-weight:700;font-size:18px}.pers .qt b{min-width:34px;text-align:center;font:500 22px Unbounded,sans-serif;color:var(--or)}.reste{display:flex;justify-content:space-between;gap:10px;margin:18px 0 8px;font-weight:700}
 #bres .lg{border-bottom:1px solid var(--v2);padding:6px 0}#bres .jg i.trop,#sac .jg i.trop{background:var(--ro)}.ax{width:44px;height:44px;font-size:21px;color:var(--d)}
 </style>
-<section class="ec pg" id="budget"><h1>Votre budget</h1><p class="d" style="margin-top:8px">Dites combien vous avez, on compose le sac qui rentre dedans.</p>
-<div class="bg"><div class="n" id="bn"></div><input type="range" id="bb" min="3" max="80" step="1" aria-label="Budget en euros"><div class="pers"><span id="bp"></span><div class="qt"><button data-per="-1" aria-label="Une personne de moins">−</button><button data-per="1" aria-label="Une personne de plus">+</button></div></div></div>
+<section class="ec pg" id="budget"><h1>Votre budget</h1><p class="d" style="margin-top:8px">Dites qui mange et combien vous avez, on compose le sac qui rentre dedans.</p>
+<div class="bg"><div class="n" id="bn"></div><input type="range" id="bb" min="3" max="150" step="1" aria-label="Budget en euros"></div>
+<div class="qui"><h2>Qui va manger ?</h2><div class="pers"><span>Adultes</span><div class="qt"><button data-per="-1" aria-label="Un adulte de moins">−</button><b id="ba" aria-live="polite"></b><button data-per="1" aria-label="Un adulte de plus">+</button></div></div><div class="pers"><span>Enfants</span><div class="qt"><button data-enf="-1" aria-label="Un enfant de moins">−</button><b id="be" aria-live="polite"></b><button data-enf="1" aria-label="Un enfant de plus">+</button></div></div><p class="s" id="bp"></p></div>
 <div class="vit" id="bo"></div><div id="bres"></div></section>
 <style>
 .mo{display:grid;gap:10px;margin:12px 0 20px}.mo button{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 16px;border-radius:22px;background:var(--v2);text-align:left;border:2px solid #0000}.mo button span{flex:1;font-weight:700}.mo small{display:block;font-weight:400;font-size:14px;color:var(--d)}.mo [aria-pressed=true]{border-color:var(--or)}.mo i{width:24px;height:24px;border-radius:50%;border:2px solid var(--d);flex:none}.mo [aria-pressed=true] i{border:8px solid var(--or)}
@@ -300,13 +304,15 @@ const ENV={'Repas du soir':[
 'Courses de la semaine':[
  ['Les essentiels',[['epicerie3',p4],['laitiers0',p2],['epicerie7',p2],['boulangerie0',p4],['fruits5',p4],['fruits3',p4],['epicerie4',p4],['fromages4',un],['boucherie4',p2],['laitiers1',p2],['fruits0',p4],['laitiers3',un],['fruits6',p4],['epicerie0',un],['epicerie1',un],['fromages0',p4],['boucherie0',p2],['hygiene1',un],['maison1',un]]],
  ['Semaine légère',[['epicerie4',p4],['fruits6',p4],['fruits3',p4],['epicerie7',p2],['laitiers5',p4],['boulangerie0',p4],['fruits1',p4],['boucherie4',p2],['fruits7',un],['laitiers1',p2],['fruits4',p4],['fromages5',un],['epicerie1',un],['hygiene5',un]]]]};
-let G={b:15,p:2,o:'Repas du soir',v:0,l:[],m:'',t:''};
-const composer=()=>{const V=ENV[G.o];let k=0;while(k<V.length&&P[V[(G.v+k)%V.length][1][0][0]].e>G.b)k++;const[t,l]=V[(G.v+(k<V.length?k:0))%V.length];let c=0;G.t=t;G.l=[];let saute=0;
- l.forEach(([id,f],i)=>{let q=f(G.p);const v=q;while(q&&c+P[id].e*q>G.b+1e-9)q--;if(q){G.l.push({id,q});c+=P[id].e*q}if(q<v&&i<3)saute=1});
- G.m=!G.l.length?'Ce budget est trop petit pour cette envie. Montez un peu ou choisissez autre chose.':saute?'Budget serré pour '+G.p+' : j’ai gardé ce qui rentre dedans.':''};
-const vueBudget=(re=1)=>{if(re)composer();$('#bb').value=G.b;$('#bn').textContent=G.b+' €';$('#bp').textContent=G.p+(G.p>1?' personnes':' personne');$('#bo').innerHTML=Object.keys(ENV).map(o=>`<button data-env="${o}" aria-pressed="${o===G.o}">${o}</button>`).join('');
+/* un enfant compte pour une demi-part ; p = parts, tetes = personnes */
+const tetes=()=>G.a+G.k,parts=()=>G.p=Math.ceil(G.a+G.k/2),gens=()=>G.a+(G.a>1?' adultes':' adulte')+(G.k?' et '+G.k+(G.k>1?' enfants':' enfant'):'');
+let G={b:15,a:2,k:0,p:2,o:'Repas du soir',v:0,l:[],m:'',t:''};
+const composer=()=>{parts();const V=ENV[G.o];let k=0;while(k<V.length&&P[V[(G.v+k)%V.length][1][0][0]].e>G.b)k++;const[t,l]=V[(G.v+(k<V.length?k:0))%V.length];let c=0;G.t=t;G.l=[];let saute=0,besoin=0;
+ l.forEach(([id,f],i)=>{let q=f(f===ch?tetes():G.p);const v=q;besoin+=P[id].e*q;while(q&&c+P[id].e*q>G.b+1e-9)q--;if(q){G.l.push({id,q});c+=P[id].e*q}if(q<v&&i<3)saute=1});
+ G.m=!G.l.length?'Ce budget est trop petit pour cette envie. Montez un peu ou choisissez autre chose.':saute?'C’est serré pour '+gens()+' : j’ai gardé ce qui rentre dedans. Le menu complet coûte '+eu(besoin)+'.':'';G.f=besoin>G.b+1e-9&&Math.ceil(besoin)<=150?Math.ceil(besoin):0};
+const vueBudget=(re=1)=>{if(re)composer();$('#bb').value=G.b;$('#bn').textContent=G.b+' €';$('#ba').textContent=G.a;$('#be').textContent=G.k;$('#bp').textContent='Quantités prévues pour '+gens()+(G.k?'. Un enfant compte pour une demi-part.':'.');$('#bo').innerHTML=Object.keys(ENV).map(o=>`<button data-env="${o}" aria-pressed="${o===G.o}">${o}</button>`).join('');
  const t=prix(G.l),re2=G.b-t,plus=Object.values(P).filter(p=>p.e<=re2+1e-9&&!G.l.some(x=>x.id===p.id)&&!['hygiene','maison'].includes(p.r.id)).sort((a,b)=>b.e-a.e).slice(0,3);
- $('#bres').innerHTML=G.l.length?`<div class="reste"><span>Total ${eu(t)}</span><span style="color:var(--ve)">Il reste ${eu(Math.max(0,re2))}</span></div><div class="jg"><i style="width:${Math.min(100,t/G.b*100)}%"></i></div><h2 style="margin:22px 0 4px">${G.t}</h2>${G.m?`<p class="d" style="margin-bottom:6px">${G.m}</p>`:''}${G.l.map((x,i)=>{const p=P[x.id];return `<div class="lg">${th(p,54)}<span>${p.n}<small>${x.q} x ${eu(p.e)}</small></span><b>${eu(p.e*x.q)}</b><button class="ax" data-ote="${i}" aria-label="Enlever ${esc(p.n)}">×</button></div>`}).join('')}
+ $('#bres').innerHTML=G.l.length?`<div class="reste"><span>Total ${eu(t)}<small style="display:block;font-weight:400;color:var(--d)">soit ${eu(t/tetes())} par personne</small></span><span style="color:var(--ve)">Il reste ${eu(Math.max(0,re2))}</span></div><div class="jg"><i style="width:${Math.min(100,t/G.b*100)}%"></i></div><h2 style="margin:22px 0 4px">${G.t}</h2>${G.m?`<p class="d" style="margin-bottom:6px">${G.m}</p>`:''}${G.f?`<button class="b v" data-tout="${G.f}" style="margin:8px 0">Menu complet : passer à ${G.f} €</button>`:''}${G.l.map((x,i)=>{const p=P[x.id];return `<div class="lg">${th(p,54)}<span>${p.n}<small>${x.q} x ${eu(p.e)}</small></span><b>${eu(p.e*x.q)}</b><button class="ax" data-ote="${i}" aria-label="Enlever ${esc(p.n)}">×</button></div>`}).join('')}
  ${plus.length?`<h3 style="margin:22px 0 6px">Avec ce qui reste</h3><div class="vit" style="margin-top:0">${plus.map(p=>`<button data-plus="${p.id}">+ ${p.n}, ${eu(p.e)}</button>`).join('')}</div>`:''}
  <div class="col" style="margin-top:22px"><button class="b" data-bsac>Tout mettre dans mon sac</button><button class="b v" data-bautre>Une autre idée</button><button class="b v" data-bia>Demander à l’IA</button></div><p class="s d" style="margin-top:14px">Prix provisoires.</p>`:`<p style="margin-top:22px">${G.m||'Il n’y a plus rien ici. Touchez « Une autre idée ».'}</p><button class="b v" data-bautre style="margin-top:14px">Une autre idée</button>`};
 $('#bb').oninput=e=>{G.b=+e.target.value;vueBudget()};
@@ -345,7 +351,7 @@ const LOC=[[/cr[eê]pe/i,'Pour des crêpes, il faut de la farine, des œufs, du 
 const bulle=(t,m)=>{const e=document.createElement('div');e.className='bu'+(m?' m':'');e.textContent=t;$('#fil').append(e);e.scrollIntoView({block:'end',behavior:'smooth'});return e};
 const carte=l=>{const e=document.createElement('div');e.className='pn';e.innerHTML=l.map(x=>`<div class="lg">${th(P[x.id],46)}<span>${P[x.id].n}<small>${P[x.id].r.nom}</small></span><b>${x.q} x ${eu(P[x.id].e)}</b></div>`).join('')+`<div class="tot" style="margin:8px 0 12px"><h3>Total</h3><h3>${eu(prix(l))}</h3></div><button class="b r">Tout mettre dans mon sac</button>`;
  e.lastChild.onclick=ev=>{l.forEach(x=>mettre(x.id,x.q));sauter(l.map((x,i)=>({...x,...centre(e.querySelectorAll('.th')[i])})));ev.target.disabled=true;ev.target.textContent='C’est dans le sac'};$('#fil').append(e);e.scrollIntoView({block:'end',behavior:'smooth'})};
-const REGLE=()=>`Tu es Infinity, le conseiller de la supérette autonome Infinity Shopp, ouverte 24h/24. Tu aides les clients à choisir : recettes, budget, idées, où trouver un produit. Réponds en français simple, chaleureux, 3 phrases maximum, sans émoji ni markdown. Propose uniquement des produits de ce catalogue, avec leur identifiant exact. Respecte le budget demandé en calculant avec les prix. Pour une allergie ou un régime médical, ne garantis jamais qu'un produit convient : dis de vérifier l'étiquette ou de demander à un professionnel. Tu n'as pas les stocks. Si la question n'a rien à voir avec les courses ou le magasin, ramène gentiment aux courses.
+const REGLE=()=>`Tu es Infinity, le conseiller de la supérette autonome Infinity Shopp, ouverte 24h/24. Tu aides les clients à choisir : recettes, budget, idées, où trouver un produit. Réponds en français simple, chaleureux, 3 phrases maximum, sans émoji ni markdown. Ta réponse est aussi lue à voix haute, comme dans une vraie discussion : phrases courtes, et une question en retour quand il manque le nombre de personnes ou le budget. Adapte les quantités au nombre d'adultes et d'enfants. Propose uniquement des produits de ce catalogue, avec leur identifiant exact. Respecte le budget demandé en calculant avec les prix. Pour une allergie ou un régime médical, ne garantis jamais qu'un produit convient : dis de vérifier l'étiquette ou de demander à un professionnel. Tu n'as pas les stocks. Si la question n'a rien à voir avec les courses ou le magasin, ramène gentiment aux courses.
 Réponds uniquement par un objet JSON : {"texte":"...","articles":[{"id":"epicerie5","q":1}]}. "articles" est vide si aucun produit n'est utile.
 Catalogue (id | nom | prix en euros | rayon) :
 ${Object.values(P).map(p=>`${p.id} | ${p.n} | ${p.e.toFixed(2)} | ${p.r.nom}`).join('\n')}
@@ -355,11 +361,46 @@ const demander=async t=>{t=t.trim();if(!t||occupe)return;occupe=true;$('#q').val
   r={texte:String(j?.texte||'Voici ce que je vous propose.'),art:(Array.isArray(j?.articles)?j.articles:[]).filter(a=>a&&Object.hasOwn(P,a.id)).slice(0,14).map(a=>({id:a.id,q:Math.max(1,Math.min(20,Math.round(+a.q)||1))}))};
   tours.push({role:'user',content:t},{role:'assistant',content:JSON.stringify({texte:r.texte,articles:r.art})})}
  catch(e){if(e?.code==='rate_limited')r={texte:'Beaucoup de questions d’un coup. Réessayez dans quelques minutes.',art:[]};else if(e?.code==='invalid_json'||e?.code==='upstream_error'||e?.code==='empty_completion'||e?.code==='refused')r={texte:'Je n’ai pas réussi à répondre. Reformulez votre demande et réessayez.',art:[]};
-  else{const m=t.match(/(\d+)\s*(?:€|euros?)/i),pp=t.match(/(\d+)\s*pers|pour\s+(\d+)(?!\s*(?:€|euro|\d))/i),l=LOC.find(x=>x[0].test(t));if(m&&!/cr[eê]pe/i.test(t)){Object.assign(G,{b:Math.max(3,Math.min(80,+m[1])),p:Math.max(1,Math.min(12,+(pp?.[1]||pp?.[2])||2)),o:/ap[ée]ro/i.test(t)?'Apéro':/d[ée]jeuner|matin/i.test(t)?'Petit déjeuner':/semaine/i.test(t)?'Courses de la semaine':'Repas du soir'});composer();r={texte:`${G.t} : voici un sac qui rentre dans ${G.b} €.\n(Réponse préparée à l’avance : la vraie IA n’est pas branchée sur ce lien.)`,art:G.l.map(x=>({...x}))}}else r={texte:l[1]+'\n(Réponse préparée à l’avance : la vraie IA n’est pas branchée sur ce lien.)',art:Object.entries(l[2]).map(([id,q])=>({id,q}))}}}
- b.textContent=r.texte;if(r.art.length)carte(r.art);occupe=false};
-$('#fil').innerHTML=`<svg class="esp" viewBox="0 0 360 196" aria-hidden="true"><path d="${$('#lum').getAttribute('d')}" fill="none" stroke="#d8232a" stroke-width="20"/><path d="${$('#lum').getAttribute('d')}" fill="none" stroke="#f4c66a" stroke-width="7"/><path id="lum2" style="animation:lum 3s linear infinite" d="${$('#lum').getAttribute('d')}" pathLength="1" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray=".12 .88"/></svg><h1 style="text-align:center">Bonjour, je suis Infinity</h1><p class="d" style="text-align:center">Dites-moi une envie, un budget ou un nombre de personnes. Je remplis le sac.</p><div class="pu" id="pu">${IDEES.map(i=>`<button data-idee="${esc(i)}">${i}</button>`).join('')}</div>`;
+  else{const m=t.match(/(\d+)\s*(?:€|euros?)/i),pp=t.match(/(\d+)\s*pers|pour\s+(\d+)(?!\s*(?:€|euro|\d))/i),l=LOC.find(x=>x[0].test(t));if(m&&!/cr[eê]pe/i.test(t)){Object.assign(G,{b:Math.max(3,Math.min(150,+m[1])),a:Math.max(1,Math.min(12,+(pp?.[1]||pp?.[2])||2)),k:Math.min(12,+(t.match(/(\d+)\s*enfants?/i)?.[1])||0),o:/ap[ée]ro/i.test(t)?'Apéro':/d[ée]jeuner|matin/i.test(t)?'Petit déjeuner':/semaine/i.test(t)?'Courses de la semaine':'Repas du soir'});composer();r={texte:`${G.t} pour ${gens()} : voici un sac qui rentre dans ${G.b} €.\n(Réponse préparée à l’avance : l’IA ne répond pas pour le moment.)`,art:G.l.map(x=>({...x}))}}else r={texte:l[1]+'\n(Réponse préparée à l’avance : l’IA ne répond pas pour le moment.)',art:Object.entries(l[2]).map(([id,q])=>({id,q}))}}}
+ b.textContent=r.texte;if(r.art.length)carte(r.art);occupe=false;if(lire&&!vocal){tour++;parler(r.texte)}return r};
+$('#fil').innerHTML=`<svg class="esp" viewBox="0 0 360 196" aria-hidden="true"><path d="${$('#lum').getAttribute('d')}" fill="none" stroke="#d8232a" stroke-width="20"/><path d="${$('#lum').getAttribute('d')}" fill="none" stroke="#f4c66a" stroke-width="7"/><path id="lum2" style="animation:lum 3s linear infinite" d="${$('#lum').getAttribute('d')}" pathLength="1" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray=".12 .88"/></svg><h1 style="text-align:center">Bonjour, je suis Infinity</h1><p class="d" style="text-align:center">Dites-moi une envie, un budget ou un nombre de personnes. Je remplis le sac.</p><button class="b r" data-voix>${ic('mic')}Parler avec Infinity</button><div class="pu" id="pu">${IDEES.map(i=>`<button data-idee="${esc(i)}">${i}</button>`).join('')}</div>`;
 $('#fq').onsubmit=e=>{e.preventDefault();demander($('#q').value)};
-$('#mic').onclick=()=>{if($('#mic').classList.contains('on'))return dict.stop();dict.start().catch(()=>dire('Le micro n’est pas disponible, écrivez votre demande'))};
+/* 7. conversation vocale : on écoute, on demande à l'IA, on répond à voix haute, on réécoute */
+let panne='',tts=null,vocal=false,lire=false,tour=0,ecoute=null,vide=0;
+const SR=self.SpeechRecognition||self.webkitSpeechRecognition,syn=self.speechSynthesis;
+$('#vo').innerHTML=`<svg viewBox="0 0 360 196" aria-hidden="true">${['f','o','l'].map(c=>`<path class="${c}" pathLength="1" d="${$('#lum').getAttribute('d')}"/>`).join('')}</svg>`;
+const etat=(e,t)=>{$('#vx').dataset.e=e;$('#vt1').textContent=t};
+const taire=()=>{try{syn?.cancel()}catch{}try{tts?.stop()}catch{}};
+const parler=async t=>{t=t.replace(/\n?\(.*?\)/gs,'').replace(/(\d+),(\d\d) €/g,'$1 euros $2').replace(/€/g,'euros').trim();if(!t)return;
+ if(tts){try{await tts.speak(t.slice(0,1900),{language:'fr'});return}catch(e){if(e?.code!=='not_granted'&&e?.code!=='busy'&&e?.code!=='rate_limited')return}}
+ if(!syn)return;syn.cancel();const v=syn.getVoices().filter(x=>/^fr/i.test(x.lang)),voix=v.find(x=>/fr[-_]FR/i.test(x.lang)&&/google|natural|neural|audrey|amelie|denise/i.test(x.name))||v.find(x=>/fr[-_]FR/i.test(x.lang))||v[0];
+ for(const s of t.match(/[^.!?]+[.!?]*/g)||[t]){const n=tour;await new Promise(ok=>{const u=new SpeechSynthesisUtterance(s.trim());u.lang='fr-FR';if(voix)u.voice=voix;u.rate=1.05;const g=setTimeout(ok,4000+s.length*110);u.onend=u.onerror=()=>{clearTimeout(g);ok()};syn.speak(u)});if(n!==tour)return}};
+/* une prise de parole : rend le texte entendu, '' si silence, null si le micro est refusé */
+const ecouter=()=>new Promise(ok=>{let fini=false,fin='',att=null;const rendre=x=>{if(fini)return;fini=true;clearTimeout(att);ecoute=null;ok(x)};
+ if(dict){const silence=d=>{clearTimeout(att);att=setTimeout(()=>{Promise.resolve(dict.stop()).catch(()=>{}).then(()=>rendre(fin.trim()))},d)};
+  ecoute={part:t=>{$('#vt2').textContent=(fin+' '+t).trim();silence(2200)},fin:t=>{fin+=' '+t;$('#vt2').textContent=fin.trim();silence(1300)},idle:()=>setTimeout(()=>rendre(fin.trim()),300),stop:()=>{Promise.resolve(dict.stop()).catch(()=>{});rendre('')}};
+  dict.start().then(()=>silence(9000)).catch(e=>rendre(e?.code==='not_granted'?null:''));return}
+ const s=new SR();s.lang='fr-FR';s.interimResults=true;s.continuous=false;let refus=false,vu='';
+ const coller=(a,b)=>{a=a.trim();b=b.trim();return b.toLowerCase().startsWith(a.toLowerCase())?b:a.toLowerCase().endsWith(b.toLowerCase())?a:a+' '+b};
+ s.onresult=e=>{vu='';for(const x of e.results)vu=coller(vu,x[0].transcript);$('#vt2').textContent=vu};
+ s.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture','language-not-supported','network'].includes(e.error)){refus=true;panne=e.error}};s.onend=()=>rendre(refus?null:vu.trim());
+ ecoute={stop:()=>{rendre('');try{s.abort()}catch{}}};try{s.start()}catch{rendre('')}});
+const boucler=async()=>{const n=++tour;while(vocal&&n===tour){
+  etat('ecoute','Je vous écoute');$('#vt2').textContent='';const t=await ecouter();if(!vocal||n!==tour)return;
+  if(t===null){finVocal();return clavier(panne==='network'?'La reconnaissance vocale a besoin d’Internet.':'Le micro est bloqué ici.')}
+  if(!t){if(++vide>1){etat('pause','Touchez le ∞ pour parler');return}continue}vide=0;
+  if(/^(stop|arr[eê]te|au revoir|c.est tout|non merci|merci,? (?:c.est tout|au revoir))\b/i.test(t)){etat('parle','À bientôt');await parler('Avec plaisir. À bientôt chez Infinity Shopp.');if(n===tour)finVocal();return}
+  let rep;const c=[...$$('#fil .pn .b.r')].at(-1);
+  if(c&&!c.disabled&&/(?:mets|mettez|ajoute|ajoutez)[\s-]*(?:le|la|les|tout|ça|cela|tout ça)?[\s-]*(?:dans|au) (?:le |mon |ton )?(?:sac|panier)|je prends tout/i.test(t)){bulle(t,1);c.click();rep='C’est dans votre sac. Il vous faut autre chose ?';bulle(rep)}
+  else{etat('pense','Je réfléchis');rep=(await demander(t))?.texte||'Je n’ai pas compris. Vous pouvez répéter ?'}
+  if(!vocal||n!==tour)return;etat('parle','Touchez pour m’interrompre');$('#vt2').textContent='';await parler(rep)}};
+/* sans micro : la personne dicte avec son clavier, Infinity répond quand même à voix haute */
+const clavier=m=>{lire=true;const t=m+' Ouvrez l’appli dans Chrome et autorisez le micro. Sinon, touchez le micro de votre clavier pour dicter : je vous réponds à voix haute.';bulle(t);parler('Dictez avec votre clavier, je vous réponds à voix haute.');$('#q').focus()};
+const debutVocal=()=>{if(vocal)return;lire=false;try{syn?.resume();if(!tts&&syn){const u=new SpeechSynthesisUtterance(' ');u.volume=0;syn.speak(u)}}catch{}
+ if(!dict&&!SR)return clavier('Cette fenêtre ne donne pas accès au micro.');vocal=true;vide=0;$('#ia').classList.add('vocal');boucler()};
+const finVocal=()=>{vocal=false;tour++;taire();ecoute?.stop();$('#ia').classList.remove('vocal')};
+$('#vfin').onclick=finVocal;$('#vo').onclick=()=>{if(!vocal)return;const e=$('#vx').dataset.e;if(e==='pense')return;vide=0;taire();if(e!=='ecoute'){ecoute?.stop();boucler()}};
+$('#mic').onclick=debutVocal;$('#mic').hidden=false;document.addEventListener('visibilitychange',()=>{if(document.hidden&&vocal)finVocal()});
 
 /* navigation */
 let vue='';
@@ -367,13 +408,13 @@ const aller=v=>{if(location.hash==='#'+v)montrer();else location.hash=v};
 const montrer=()=>{const h=location.hash.slice(1),i=R.findIndex(r=>'rayon-'+r.id===h),fi=FILMS.findIndex(f=>'film-'+f[0]===h);pr=R.find(r=>'produits-'+r.id===h)||null;projeter(fi);const avant=vue;vue=i>=0?'mag':fi>=0?'film':pr?'produits':['ia','sac','plan','retrait','produits','visite','films','budget','payer','ticket'].includes(h)?h:'rue';
  $$('.ec').forEach(s=>s.classList.toggle('on',s.id===vue));$$('nav button').forEach(b=>b.dataset.go===vue||['mag','produits','visite','films','film','budget'].includes(vue)&&b.dataset.go==='rue'||['plan','retrait','payer','ticket'].includes(vue)&&b.dataset.go==='sac'?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  if(vue==='mag')entrer(i,sens);else{ri=-1;$('#scene').innerHTML=''}sens=1;
- if(vue==='rue'){rue();poser();lancer()}if(vue==='sac')vueSac();if(vue==='plan')vuePlan();if(vue==='retrait')vueRetrait();if(vue==='budget')vueBudget(!G.l.length);if(tenu){clearTimeout(tenu);tenu=null}if(vue==='payer'){vuePayer();$('#payer').scrollTop=0}if(vue==='ticket'){vueTicket();$('#ticket').scrollTop=0}if(vue==='produits'){vueProduits();$('#produits').scrollTop=0}if(vue==='visite'){if(avant!=='visite')vueVisite()}else $('#vcad').innerHTML='';nb()};
+ if(vocal&&vue!=='ia')finVocal();if(vue==='rue'){rue();poser();lancer()}if(vue==='sac')vueSac();if(vue==='plan')vuePlan();if(vue==='retrait')vueRetrait();if(vue==='budget')vueBudget(!G.l.length);if(tenu){clearTimeout(tenu);tenu=null}if(vue==='payer'){vuePayer();$('#payer').scrollTop=0}if(vue==='ticket'){vueTicket();$('#ticket').scrollTop=0}if(vue==='produits'){vueProduits();$('#produits').scrollTop=0}if(vue==='visite'){if(avant!=='visite')vueVisite()}else $('#vcad').innerHTML='';nb()};
 let sens=1;addEventListener('hashchange',montrer);addEventListener('resize',()=>{if(vue==='rue'){rue();poser()}if(vue==='mag'){const i=ri;$('#scene').innerHTML='';ri=-1;entrer(i)}});
 A.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]');if(!b)return;const d=b.dataset;
  if(d.go)aller(d.go);else if(d.pas){sens=+d.pas;aller('rayon-'+R[(ri+sens+N)%N].id)}
- else if(d.pt){choix=P[d.pt];bas()}else if(d.per){G.p=Math.max(1,Math.min(12,G.p+ +d.per));vueBudget()}else if(d.env){G.o=d.env;G.v=0;vueBudget()}else if(d.ote){G.l.splice(+d.ote,1);G.m='';vueBudget(0)}else if(d.plus){G.l.push({id:d.plus,q:1});vueBudget(0)}else if('bautre'in d){G.v++;vueBudget();$('#budget').scrollTop=$('#bres').offsetTop-20}
+ else if(d.pt){choix=P[d.pt];bas()}else if(d.per){G.a=Math.max(1,Math.min(12,G.a+ +d.per));vueBudget()}else if(d.enf){G.k=Math.max(0,Math.min(12,G.k+ +d.enf));vueBudget()}else if(d.tout){G.b=+d.tout;vueBudget()}else if(d.env){G.o=d.env;G.v=0;vueBudget()}else if(d.ote){G.l.splice(+d.ote,1);G.m='';vueBudget(0)}else if(d.plus){G.l.push({id:d.plus,q:1});vueBudget(0)}else if('bautre'in d){G.v++;vueBudget();$('#budget').scrollTop=$('#bres').offsetTop-20}
  else if('bsac'in d){if(b.disabled)return;b.disabled=true;const v=$$('#bres .th');G.l.forEach(x=>mettre(x.id,x.q));E.bud=G.b;save();sauter(G.l.map((x,i)=>({...x,...centre(v[i])})),()=>{if(vue==='budget')aller('sac')})}
- else if('bia'in d){aller('ia');demander(`J’ai ${G.b} € pour ${G.p} personne${G.p>1?'s':''}. Envie : ${G.o.toLowerCase()}. Que me conseillez-vous ?`)}
+ else if('bia'in d){aller('ia');demander(`J’ai ${G.b} € pour ${gens()}. Envie : ${G.o.toLowerCase()}. Que me conseillez-vous ?`)}
  else if(d.vis){vis=d.vis;vueVisite()}else if(d.fi)autre(+d.fi)
  else if(d.aj){const p=P[d.aj];mettre(p.id);sauter([{id:p.id,...centre(b.parentNode.querySelector('.th'))}]);b.classList.add('ok');b.textContent=E.sac.filter(x=>x.id===p.id).reduce((a,x)=>a+x.q,0)+' dans le sac'}
  else if('ferme'in d){choix=null;bas()}
@@ -382,12 +423,12 @@ A.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]');if(!
  else if(d.q){const[i,q]=d.q.split(',').map(Number);E.sac[i].q+=q;if(E.sac[i].q<1)E.sac.splice(i,1);save();vueSac()}
  else if('fam'in d)famille();else if(d.jr){F={j:+d.jr,h:null};vueRetrait()}else if(d.hr){F.h=+d.hr;vueRetrait()}
  else if(d.mode){mode=d.mode;const y=$('#payer').scrollTop;vuePayer();$('#payer').scrollTop=y}else if('place'in d){if(!paie){paie=true;commander()}}
- else if('neuf'in d){E.cmd=null;save();aller('rue')}else if(d.idee)demander(d.idee)});
-const hot=self.claude?.hot;hot?.snapshot?.(()=>({q:$('#q').value,heure,ph,etape}));
+ else if('neuf'in d){E.cmd=null;save();aller('rue')}else if(d.idee)demander(d.idee);else if('voix'in d)debutVocal()});
+const hot=self.hote?.hot;hot?.snapshot?.(()=>({q:$('#q').value,heure,ph,etape}));
 const start=d=>{if(d?.q)$('#q').value=d.q;if(d?.heure!=null)heure=d.heure;if(d?.ph)ph=d.ph;etape=d?.etape||0;montrer()};
 hot?.ready?hot.ready(start):start(hot?.data);
-if(self.claude?.use){self.claude.use('sample').then(s=>sample=s).catch(()=>{});
- self.claude.use('dictation').then(d=>{if(!d)return;dict=d;$('#mic').hidden=false;let av='';d.onState(({state})=>{$('#mic').classList.toggle('on',state==='listening');if(state==='listening')av=$('#q').value});d.onPartial(({text})=>$('#q').value=(av+' '+text).trim());d.onFinal(({text})=>{av=(av+' '+text).trim();$('#q').value=av})}).catch(()=>{})}
+sample={json:async m=>{let x;try{x=await fetch('/api/infinity',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:m.slice(1),sac:E.sac.map(a=>({id:a.id,q:a.q}))}),signal:AbortSignal.timeout?.(25000)})}catch{throw{code:'not_granted'}}
+ if(x.status===429)throw{code:'rate_limited'};if(!x.ok||!/json/.test(x.headers.get('content-type')||''))throw{code:'not_granted'};return x.json()}};
 }
 </script>
 <style>
@@ -408,5 +449,11 @@ addEventListener('appinstalled',()=>{$('ins').hidden=false;$('inst').textContent
 $('insb').onclick=async()=>{if(!inv)return etapes();const i=inv;inv=null;i.prompt();await i.userChoice};
 $('insn').onclick=()=>{$('ins').hidden=true};
 $('ins').hidden=false;if(ios)etapes()})();
+</script>
+<style>html.sousbadge #app{height:calc(100vh - 60px);height:calc(100svh - 60px)}</style>
+<script>
+/* Badge de l'hébergeur en bas à droite : il reste visible, le menu passe au-dessus. */
+(()=>{const v=()=>{const f=document.getElementById('nl-badge-frame'),r=f&&f.getBoundingClientRect();document.documentElement.classList.toggle('sousbadge',!!r&&r.width>0&&r.height>0&&getComputedStyle(f).visibility!=='hidden')};
+new MutationObserver(v).observe(document.documentElement,{childList:true,subtree:true});setInterval(v,1000);v()})();
 </script>
 </body></html>
