@@ -214,7 +214,7 @@ const B=$('#boucle'),N=R.length;let ph=0,vit=0,tire=null,but=null,devant=-1,boug
 B.innerHTML=`<svg viewBox="0 0 360 196" aria-hidden="true"><path d="${d}" fill="none" stroke="#5a1013" stroke-width="15"/><path d="${d}" fill="none" stroke="#f4c66a" stroke-width="3"/><path id="lum" d="${d}" pathLength="1" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray=".07 .93"/></svg>`+R.map((r,k)=>`<button class="orb" tabindex="-1" data-k="${k}" aria-label="${r.nom}" style="background-image:url(img/${r.im}.webp)"></button>`).join('')}
 const orbs=$$('.orb');
 const poser=()=>{const w=B.clientWidth,e=Math.min(w/360,196/196*1.45),ey=1;let best=0,bd=-1;orbs.forEach((o,k)=>{const t=ph+k*2*Math.PI/N+Math.PI/2,s=Math.sin(t),q=1+s*s,p=((s+1)/2)**8,z=.4+.82*p;
- o.style.transform=`translate(${158*Math.min(w/360,1.45)*Math.cos(t)/q}px,${205*Math.min(w/360,1)*s*Math.cos(t)/q}px) scale(${z})`;o.style.zIndex=Math.round((s+1)*50);o.style.opacity=s<-.93?0:1;o.style.pointerEvents=s<-.93?'none':'';if(s>bd){bd=s;best=k}});
+ o.style.transform=`translate(${158*Math.min(w/360,1)*Math.cos(t)/q}px,${205*Math.min(w/360,1)*s*Math.cos(t)/q}px) scale(${z})`;o.style.zIndex=Math.round((s+1)*50);o.style.opacity=s<-.93?0:1;o.style.pointerEvents=s<-.93?'none':'';if(s>bd){bd=s;best=k}});
  if(best!==devant){devant=best;$('#nomr').textContent='Entrer : '+R[best].nom}};
 const pas=2*Math.PI/N;
 const tourner=()=>{if(!tire){if(but!==null){ph+=(but-ph)*.16;if(Math.abs(but-ph)<.002){ph=but;but=null}}else if(Math.abs(vit)>.002){ph+=vit;vit*=.94}else if(vit){vit=0;but=Math.round(ph/pas)*pas}}

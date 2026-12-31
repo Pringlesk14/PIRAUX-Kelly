@@ -300,7 +300,7 @@ entrer.disabled=false;entrer.textContent='Scanner mon téléphone et entrer';
 if(document.fonts)document.fonts.ready.then(()=>sale=true);
 V.balade={rayon,pas,etat:()=>({x,z,yaw,lieu,ici,trajet:!!trajet})};
 }
-balade().catch(e=>{console.error(e);cv.hidden=true;entrer.disabled=false;entrer.textContent='Voir les rayons en photos';entrer.onclick=()=>$('#rayons').scrollIntoView()});
+balade().catch(e=>{console.error(e);document.body.classList.add('photos');cv.hidden=true;entrer.disabled=false;entrer.textContent='Voir les rayons en photos';entrer.onclick=()=>$('#rayons').scrollIntoView()});
 
 }
-</script><style>body>:not(#visite):not(script):not(style){display:none!important}#visite{height:100vh!important;height:100svh!important;min-height:0!important}#fiche{padding-right:16px}</style></body></html>
+</script><style>body>:not(#visite):not(script):not(style):not(#rayons){display:none!important}body:not(.photos)>#rayons{display:none!important}#visite{height:100vh!important;height:100svh!important;min-height:0!important}#fiche{padding-right:16px}</style></body></html>
