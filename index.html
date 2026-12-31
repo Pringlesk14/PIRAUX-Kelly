@@ -66,7 +66,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .bu{max-width:88%;padding:12px 16px;border-radius:20px;background:var(--v2);justify-self:start;white-space:pre-line;overflow-wrap:anywhere}.bu.m{justify-self:end;background:var(--or);color:var(--e);font-weight:600}
 .pn{background:#fff8ea;color:var(--e);border-radius:22px;padding:16px;display:grid;gap:4px}.lg{display:flex;align-items:center;gap:11px;min-height:56px}.lg span{flex:1;font-weight:600;line-height:1.25}.lg .th{flex:none}.lg small{display:block;font-weight:400;opacity:.8;font-size:14px}
 .pu{display:flex;flex-wrap:wrap;gap:8px}.pu button{min-height:44px;padding:8px 16px;border-radius:22px;background:var(--v2);text-align:left;font-weight:600}
-#vx{display:none;gap:8px;justify-items:center;padding:14px 18px 18px;background:var(--v2);border-radius:28px 28px 0 0;text-align:center}#ia.vocal #vx{display:grid}#ia.vocal #fq{display:none}
+#vx{display:none;gap:8px;justify-items:center;padding:14px 18px 18px;background:var(--v2);border-radius:28px 28px 0 0;text-align:center}#ia.vocal #vx{display:grid}#ia.vocal #fq{display:none}#ia.clav #fq{display:flex;background:var(--v2)}#ia.clav #fq input{background:var(--e)}#ia.clav #fq .mi{display:none}#ia.clav #vx{padding:10px 18px 4px}#ia.clav #vo{width:96px;height:52px}#ia.clav #vfin{min-height:44px}
 #vo{width:150px;height:84px}#vo svg{width:100%;height:100%;overflow:visible}#vo path{fill:none;stroke-linecap:round}#vo .f{stroke:#5b3d25;stroke-width:22}#vo .o{stroke:var(--or);stroke-width:9}#vo .l{stroke:#fff;stroke-width:12;stroke-dasharray:.14 .86;opacity:0}
 #vx[data-e=ecoute] .f{stroke:var(--ro);animation:resp 1.3s ease-in-out infinite}#vx[data-e=pense] .l{opacity:1;animation:lum 1s linear infinite}#vx[data-e=parle] .o{animation:voix .42s ease-in-out infinite alternate}#vx[data-e=parle] .f{stroke:#a3131a}
 @keyframes resp{50%{stroke-width:36}}@keyframes voix{to{stroke-width:24}}#vt1{font:500 17px Unbounded,sans-serif;color:var(--or)}#vt2{min-height:24px;max-height:72px;overflow-y:auto}#vx .b{max-width:300px;background:var(--e)}
@@ -362,45 +362,56 @@ const demander=async t=>{t=t.trim();if(!t||occupe)return;occupe=true;$('#q').val
   tours.push({role:'user',content:t},{role:'assistant',content:JSON.stringify({texte:r.texte,articles:r.art})})}
  catch(e){if(e?.code==='rate_limited')r={texte:'Beaucoup de questions d’un coup. Réessayez dans quelques minutes.',art:[]};else if(e?.code==='invalid_json'||e?.code==='upstream_error'||e?.code==='empty_completion'||e?.code==='refused')r={texte:'Je n’ai pas réussi à répondre. Reformulez votre demande et réessayez.',art:[]};
   else{const m=t.match(/(\d+)\s*(?:€|euros?)/i),pp=t.match(/(\d+)\s*pers|pour\s+(\d+)(?!\s*(?:€|euro|\d))/i),l=LOC.find(x=>x[0].test(t));if(m&&!/cr[eê]pe/i.test(t)){Object.assign(G,{b:Math.max(3,Math.min(150,+m[1])),a:Math.max(1,Math.min(12,+(pp?.[1]||pp?.[2])||2)),k:Math.min(12,+(t.match(/(\d+)\s*enfants?/i)?.[1])||0),o:/ap[ée]ro/i.test(t)?'Apéro':/d[ée]jeuner|matin/i.test(t)?'Petit déjeuner':/semaine/i.test(t)?'Courses de la semaine':'Repas du soir'});composer();r={texte:`${G.t} pour ${gens()} : voici un sac qui rentre dans ${G.b} €.\n(Réponse préparée à l’avance : l’IA ne répond pas pour le moment.)`,art:G.l.map(x=>({...x}))}}else r={texte:l[1]+'\n(Réponse préparée à l’avance : l’IA ne répond pas pour le moment.)',art:Object.entries(l[2]).map(([id,q])=>({id,q}))}}}
- b.textContent=r.texte;if(r.art.length)carte(r.art);occupe=false;if(lire&&!vocal){tour++;parler(r.texte)}return r};
+ b.textContent=r.texte;if(r.art.length)carte(r.art);occupe=false;return r};
 $('#fil').innerHTML=`<svg class="esp" viewBox="0 0 360 196" aria-hidden="true"><path d="${$('#lum').getAttribute('d')}" fill="none" stroke="#d8232a" stroke-width="20"/><path d="${$('#lum').getAttribute('d')}" fill="none" stroke="#f4c66a" stroke-width="7"/><path id="lum2" style="animation:lum 3s linear infinite" d="${$('#lum').getAttribute('d')}" pathLength="1" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray=".12 .88"/></svg><h1 style="text-align:center">Bonjour, je suis Infinity</h1><p class="d" style="text-align:center">Dites-moi une envie, un budget ou un nombre de personnes. Je remplis le sac.</p><button class="b r" data-voix>${ic('mic')}Parler avec Infinity</button><div class="pu" id="pu">${IDEES.map(i=>`<button data-idee="${esc(i)}">${i}</button>`).join('')}</div>`;
-$('#fq').onsubmit=e=>{e.preventDefault();demander($('#q').value)};
-/* 7. conversation vocale : on écoute, on demande à l'IA, on répond à voix haute, on réécoute */
-let panne='',tts=null,vocal=false,lire=false,tour=0,ecoute=null,vide=0;
-const SR=self.SpeechRecognition||self.webkitSpeechRecognition,syn=self.speechSynthesis;
+$('#fq').onsubmit=e=>{e.preventDefault();if(clav)envoyerClavier();else demander($('#q').value)};
+/* 7. conversation vocale. Trois façons d'écouter, de la meilleure à la plus sûre :
+   dictée de Claude, reconnaissance vocale du navigateur, micro du clavier (envoi tout seul après un silence). */
+let tts=null,vocal=false,clav=false,muet=false,tour=0,ecoute=null,panne='',sansMicro=false,att2=null;
+const SR=self.SpeechRecognition||self.webkitSpeechRecognition,syn=self.speechSynthesis,dors=ms=>new Promise(r=>setTimeout(r,ms));
 $('#vo').innerHTML=`<svg viewBox="0 0 360 196" aria-hidden="true">${['f','o','l'].map(c=>`<path class="${c}" pathLength="1" d="${$('#lum').getAttribute('d')}"/>`).join('')}</svg>`;
-const etat=(e,t)=>{$('#vx').dataset.e=e;$('#vt1').textContent=t};
-const taire=()=>{try{syn?.cancel()}catch{}try{tts?.stop()}catch{}};
-const parler=async t=>{t=t.replace(/\n?\(.*?\)/gs,'').replace(/(\d+),(\d\d) €/g,'$1 euros $2').replace(/€/g,'euros').trim();if(!t)return;
- if(tts){try{await tts.speak(t.slice(0,1900),{language:'fr'});return}catch(e){if(e?.code!=='not_granted'&&e?.code!=='busy'&&e?.code!=='rate_limited')return}}
- if(!syn)return;syn.cancel();const v=syn.getVoices().filter(x=>/^fr/i.test(x.lang)),voix=v.find(x=>/fr[-_]FR/i.test(x.lang)&&/google|natural|neural|audrey|amelie|denise/i.test(x.name))||v.find(x=>/fr[-_]FR/i.test(x.lang))||v[0];
- for(const s of t.match(/[^.!?]+[.!?]*/g)||[t]){const n=tour;await new Promise(ok=>{const u=new SpeechSynthesisUtterance(s.trim());u.lang='fr-FR';if(voix)u.voice=voix;u.rate=1.05;const g=setTimeout(ok,4000+s.length*110);u.onend=u.onerror=()=>{clearTimeout(g);ok()};syn.speak(u)});if(n!==tour)return}};
-/* une prise de parole : rend le texte entendu, '' si silence, null si le micro est refusé */
+const etat=(e,t,s='')=>{$('#vx').dataset.e=e;$('#vt1').textContent=t;$('#vt2').textContent=s};
+const taire=()=>{try{if(syn?.speaking||syn?.pending)syn.cancel()}catch{}try{tts?.stop()}catch{}};
+const parler=async t=>{t=t.replace(/\n?\(.*?\)/gs,'').replace(/(\d+),(\d\d) €/g,'$1 euros $2').replace(/€/g,'euros').trim();if(!t)return;const n=tour;
+ if(tts){try{await tts.speak(t.slice(0,1900),{language:'fr'});return}catch(e){if(n!==tour||e?.code==='viewer_stopped')return}}
+ if(!syn){panne='voix absente';return}
+ if(syn.speaking||syn.pending){syn.cancel();await dors(150)}
+ const v=syn.getVoices().filter(x=>/^fr/i.test(x.lang)),voix=v.find(x=>/fr[-_]FR/i.test(x.lang)&&/google|natural|neural|audrey|amelie|denise/i.test(x.name))||v.find(x=>/fr[-_]FR/i.test(x.lang))||v[0];
+ for(const s of t.match(/[^.!?]+[.!?]*/g)||[t]){if(n!==tour)return;await new Promise(ok=>{const u=new SpeechSynthesisUtterance(s.trim());parler.u=u;u.lang='fr-FR';if(voix)u.voice=voix;u.rate=1.05;const g=setTimeout(ok,4000+s.length*110);u.onend=()=>{clearTimeout(g);ok()};u.onerror=e=>{panne='voix '+(e?.error||'');clearTimeout(g);ok()};syn.speak(u)})}};
+/* une prise de parole : {t} texte entendu, {t:''} silence, {ko:'refus'} micro interdit, {ko:'toucher'} il faut un nouvel appui */
 const ecouter=()=>new Promise(ok=>{let fini=false,fin='',att=null;const rendre=x=>{if(fini)return;fini=true;clearTimeout(att);ecoute=null;ok(x)};
- if(dict){const silence=d=>{clearTimeout(att);att=setTimeout(()=>{Promise.resolve(dict.stop()).catch(()=>{}).then(()=>rendre(fin.trim()))},d)};
-  ecoute={part:t=>{$('#vt2').textContent=(fin+' '+t).trim();silence(2200)},fin:t=>{fin+=' '+t;$('#vt2').textContent=fin.trim();silence(1300)},idle:()=>setTimeout(()=>rendre(fin.trim()),300),stop:()=>{Promise.resolve(dict.stop()).catch(()=>{});rendre('')}};
-  dict.start().then(()=>silence(9000)).catch(e=>rendre(e?.code==='not_granted'?null:''));return}
- const s=new SR();s.lang='fr-FR';s.interimResults=true;s.continuous=false;let refus=false,vu='';
+ if(dict){const clore=()=>{Promise.resolve(dict.stop()).catch(()=>{}).then(()=>rendre({t:fin.trim()}))},silence=d=>{clearTimeout(att);att=setTimeout(clore,d)};
+  ecoute={part:t=>{$('#vt2').textContent=(fin+' '+t).trim();silence(2200)},fin:t=>{fin+=' '+t;$('#vt2').textContent=fin.trim();silence(1300)},idle:()=>setTimeout(()=>rendre({t:fin.trim()}),300),stop:()=>{Promise.resolve(dict.stop()).catch(()=>{});rendre({t:''})}};
+  let p;try{p=dict.start()}catch(e){p=Promise.reject(e)}Promise.resolve(p).then(()=>silence(9000)).catch(e=>{panne='dictée '+(e?.code||e?.name||'');rendre({ko:['not_granted','unavailable','unsupported'].includes(e?.code)?'refus':'toucher'})});return}
  const coller=(a,b)=>{a=a.trim();b=b.trim();return b.toLowerCase().startsWith(a.toLowerCase())?b:a.toLowerCase().endsWith(b.toLowerCase())?a:a+' '+b};
+ const s=new SR();s.lang='fr-FR';s.interimResults=true;s.continuous=false;let ko='',vu='';
  s.onresult=e=>{vu='';for(const x of e.results)vu=coller(vu,x[0].transcript);$('#vt2').textContent=vu};
- s.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture','language-not-supported','network'].includes(e.error)){refus=true;panne=e.error}};s.onend=()=>rendre(refus?null:vu.trim());
- ecoute={stop:()=>{rendre('');try{s.abort()}catch{}}};try{s.start()}catch{rendre('')}});
-const boucler=async()=>{const n=++tour;while(vocal&&n===tour){
-  etat('ecoute','Je vous écoute');$('#vt2').textContent='';const t=await ecouter();if(!vocal||n!==tour)return;
-  if(t===null){finVocal();return clavier(panne==='network'?'La reconnaissance vocale a besoin d’Internet.':'Le micro est bloqué ici.')}
-  if(!t){if(++vide>1){etat('pause','Touchez le ∞ pour parler');return}continue}vide=0;
-  if(/^(stop|arr[eê]te|au revoir|c.est tout|non merci|merci,? (?:c.est tout|au revoir))\b/i.test(t)){etat('parle','À bientôt');await parler('Avec plaisir. À bientôt chez Infinity Shopp.');if(n===tour)finVocal();return}
-  let rep;const c=[...$$('#fil .pn .b.r')].at(-1);
-  if(c&&!c.disabled&&/(?:mets|mettez|ajoute|ajoutez)[\s-]*(?:le|la|les|tout|ça|cela|tout ça)?[\s-]*(?:dans|au) (?:le |mon |ton )?(?:sac|panier)|je prends tout/i.test(t)){bulle(t,1);c.click();rep='C’est dans votre sac. Il vous faut autre chose ?';bulle(rep)}
-  else{etat('pense','Je réfléchis');rep=(await demander(t))?.texte||'Je n’ai pas compris. Vous pouvez répéter ?'}
-  if(!vocal||n!==tour)return;etat('parle','Touchez pour m’interrompre');$('#vt2').textContent='';await parler(rep)}};
-/* sans micro : la personne dicte avec son clavier, Infinity répond quand même à voix haute */
-const clavier=m=>{lire=true;const t=m+' Ouvrez l’appli dans Chrome et autorisez le micro. Sinon, touchez le micro de votre clavier pour dicter : je vous réponds à voix haute.';bulle(t);parler('Dictez avec votre clavier, je vous réponds à voix haute.');$('#q').focus()};
-const debutVocal=()=>{if(vocal)return;lire=false;try{syn?.resume();if(!tts&&syn){const u=new SpeechSynthesisUtterance(' ');u.volume=0;syn.speak(u)}}catch{}
- if(!dict&&!SR)return clavier('Cette fenêtre ne donne pas accès au micro.');vocal=true;vide=0;$('#ia').classList.add('vocal');boucler()};
-const finVocal=()=>{vocal=false;tour++;taire();ecoute?.stop();$('#ia').classList.remove('vocal')};
-$('#vfin').onclick=finVocal;$('#vo').onclick=()=>{if(!vocal)return;const e=$('#vx').dataset.e;if(e==='pense')return;vide=0;taire();if(e!=='ecoute'){ecoute?.stop();boucler()}};
-$('#mic').onclick=debutVocal;$('#mic').hidden=false;document.addEventListener('visibilitychange',()=>{if(document.hidden&&vocal)finVocal()});
+ s.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;panne='micro '+e.error;ko=['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error)?'refus':'toucher'};
+ s.onend=()=>rendre(ko&&!vu?{ko}:{t:vu.trim()});
+ ecoute={stop:()=>{rendre({t:''});try{s.abort()}catch{}}};try{s.start()}catch(e){panne='micro '+e.name;rendre({ko:'toucher'})}});
+const ACHAT=/(?:mets|mettez|ajoute|ajoutez)[\s-]*(?:le|la|les|tout|ça|cela|tout ça)?[\s-]*(?:dans|au) (?:le |mon |ton )?(?:sac|panier)|je prends tout/i,FIN=/^(stop|arr[eê]te|au revoir|c.est tout|non merci|merci,? (?:c.est tout|au revoir))(?![a-zà-ÿ])/i;
+/* une phrase de la personne : réfléchir puis répondre à voix haute ; rend false si la conversation est finie */
+const repondre=async(t,n)=>{if(FIN.test(t)){etat('parle','À bientôt');await parler('Avec plaisir. À bientôt chez Infinity Shopp.');if(n===tour)finVocal();return false}
+ let rep;const c=[...$$('#fil .pn .b.r')].at(-1);if(c&&!c.disabled&&ACHAT.test(t)){bulle(t,1);c.click();rep='C’est dans votre sac. Il vous faut autre chose ?';bulle(rep)}
+ else{etat('pense','Je réfléchis',t);rep=(await demander(t))?.texte||'Je n’ai pas compris. Vous pouvez répéter ?'}
+ if(!vocal||n!==tour)return false;etat('parle','Infinity vous répond',clav?'':'Touchez le ∞ pour l’interrompre');muet=true;await parler(rep);muet=false;return vocal&&n===tour};
+const boucler=async()=>{const n=++tour;let vide=0;while(vocal&&n===tour){
+  etat('ecoute','Je vous écoute');const r=await ecouter();if(!vocal||n!==tour)return;
+  if(r.ko==='refus'){sansMicro=true;return clavier()}
+  if(r.ko||!r.t&&++vide>1){etat('pause','Touchez le ∞ et parlez',r.ko?'':'Je n’ai rien entendu.');return}
+  if(!r.t)continue;vide=0;if(!await repondre(r.t,n))return}};
+/* micro du clavier : on parle, la phrase part toute seule après 1,6 s sans nouveau mot */
+const inviter=()=>etat('ecoute','Touchez le micro de votre clavier','Parlez : votre phrase part toute seule.');
+const clavier=()=>{tour++;clav=true;$('#ia').classList.add('vocal','clav');inviter();$('#q').value='';$('#q').placeholder='Parlez avec le micro du clavier';$('#q').focus()};
+const envoyerClavier=async()=>{clearTimeout(att2);const t=$('#q').value.trim();if(!t||occupe||muet)return;$('#q').value='';if(await repondre(t,tour)){$('#q').value='';inviter();$('#q').focus()}};
+$('#q').addEventListener('input',()=>{if(!clav)return;if(muet){$('#q').value='';return}clearTimeout(att2);$('#vt2').textContent=$('#q').value;att2=setTimeout(envoyerClavier,1600)});
+const debutVocal=async()=>{if(vocal)return;vocal=true;panne='';$('#ia').classList.add('vocal');$('#fil').scrollTop=0;
+ if(sansMicro||!dict&&(!SR||false)){clavier();const n=tour;muet=true;await parler('Bonjour ! Que voulez-vous manger ?');if(n===tour)muet=false;return}
+ if(dict)return boucler();
+ const n=++tour;etat('parle','Infinity vous répond');muet=true;await parler('Bonjour ! Que voulez-vous manger ?');muet=false;if(vocal&&n===tour)boucler()};
+const finVocal=()=>{vocal=clav=muet=false;tour++;clearTimeout(att2);taire();ecoute?.stop();$('#ia').classList.remove('vocal','clav');$('#q').placeholder='Dites-le à Infinity';$('#q').blur()};
+$('#vfin').onclick=finVocal;$('#vo').onclick=()=>{if(!vocal)return;const e=$('#vx').dataset.e;if(e==='pense')return;taire();muet=false;if(clav){tour++;inviter();$('#q').focus()}else if(e!=='ecoute'){ecoute?.stop();boucler()}};
+$('#mic').onclick=debutVocal;$('#mic').hidden=false;document.addEventListener('visibilitychange',()=>{if(document.hidden&&vocal&&!clav)finVocal()});
 
 /* navigation */
 let vue='';
